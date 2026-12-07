@@ -1,5 +1,4 @@
 import type { Metadata } from 'next'
-import { Barlow_Semi_Condensed, Zen_Old_Mincho } from 'next/font/google'
 import Link from 'next/link'
 import React from 'react'
 
@@ -12,9 +11,6 @@ import { getViewer } from '@/lib/viewer'
 
 import './styles.css'
 
-// フォントはビルド時に取り込み、自サイトから配信する（閲覧時に外部へ問い合わせない）
-const mincho = Zen_Old_Mincho({ weight: ['600', '700'], subsets: ['latin'], variable: '--font-mincho', display: 'swap', preload: false })
-const barlow = Barlow_Semi_Condensed({ weight: ['500', '600'], subsets: ['latin'], variable: '--font-barlow', display: 'swap' })
 
 export const metadata: Metadata = {
   metadataBase: new URL(serverURL),
@@ -57,66 +53,90 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       : null
 
   return (
-    <html lang="ja" className={`${mincho.variable} ${barlow.variable}`}>
+    <html lang="ja">
       <body className="flex min-h-dvh flex-col">
-        <a href="#main" className="sign sign-location sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50">
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-white focus:px-4 focus:py-2 focus:font-bold"
+        >
           本文へ移動
         </a>
-        <header className="sticky top-0 z-40 border-b border-ink bg-paper/95 backdrop-blur-sm">
-          <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-8 gap-y-1 px-4 py-3 sm:flex-nowrap sm:px-8">
-            <Link
-              href="/"
-              className="sign sign-location px-4 font-serif text-xl tracking-[0.2em]"
-            >
+        <header className="sticky top-0 z-40 bg-sky-deep/95 text-white shadow-md shadow-black/10 backdrop-blur">
+          <div className="container-wide flex flex-wrap items-center gap-x-6 gap-y-1 py-2 lg:flex-nowrap">
+            <Link href="/" className="inline-flex min-h-12 items-center gap-2.5 text-[1.375rem] font-bold tracking-[0.18em]">
+              <svg aria-hidden viewBox="0 0 24 24" className="size-6 fill-amber">
+                <path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z" />
+              </svg>
               {SITE_NAME}
             </Link>
-            <div className="order-3 w-full min-w-0 sm:order-2 sm:w-auto">
+            <div className="order-3 w-full min-w-0 lg:order-2 lg:w-auto">
               <SiteNav items={nav} />
             </div>
-            <ul className="order-2 ml-auto flex items-center gap-5 text-[0.9375rem] sm:order-3">
-              <li>
-                <Link href="/about" className="link inline-flex min-h-11 items-center">
-                  運営者情報
-                </Link>
-              </li>
+            <div className="order-2 ml-auto flex items-center gap-2 lg:order-3">
+              <Link href="/about" className="hidden min-h-11 items-center px-2 text-sm text-white/85 hover:text-white sm:inline-flex">
+                運営者情報
+              </Link>
               {account ? (
-                <li>
-                  <Link href={account.href} className="link inline-flex min-h-11 items-center gap-2">
-                    {account.label}
-                    {account.badge ? <span className="text-sm text-muted">{account.badge}</span> : null}
-                  </Link>
-                </li>
+                <Link
+                  href={account.href}
+                  className="inline-flex min-h-10 items-center gap-2 rounded-md bg-amber px-4 text-sm font-bold text-sky-deep hover:bg-[#ffc929]"
+                >
+                  {account.label}
+                  {account.badge ? <span className="text-xs font-semibold">{account.badge}</span> : null}
+                </Link>
               ) : null}
-            </ul>
+            </div>
           </div>
         </header>
 
-        <main id="main" className="flex-1 pb-24">
+        <main id="main" className="flex-1">
           {children}
         </main>
 
-        <footer className="border-t border-ink">
-          <div className="mx-auto grid max-w-6xl gap-6 px-4 py-10 text-sm text-muted sm:grid-cols-[1fr_auto] sm:px-8">
-            <div className="space-y-1">
-              <p className="font-serif text-base tracking-[0.2em] text-ink">{SITE_NAME}</p>
+        <footer>
+          <div className="border-t border-line bg-white">
+            <div className="container-wide py-14">
+              <p className="text-xl font-bold text-sky">{SITE_NAME}</p>
+              <div className="mt-5 grid gap-8 border-t-2 border-ink pt-6 sm:grid-cols-2">
+                <div>
+                  <p className="font-bold">カテゴリ</p>
+                  <ul className="mt-3 grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2">
+                    {categories.docs.map((c) => (
+                      <li key={c.id} lang={c.language === 'en' ? 'en' : undefined}>
+                        <Link href={`/categories/${c.slug}`} className="inline-flex min-h-9 items-center hover:text-sky hover:underline">
+                          {c.name}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div>
+                  <p className="font-bold">このサイトについて</p>
+                  <ul className="mt-3 grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2">
+                    {[
+                      ['/about', '運営者情報'],
+                      ['/privacy', 'プライバシーポリシー'],
+                      ['/terms', '利用規約'],
+                    ].map(([href, label]) => (
+                      <li key={href}>
+                        <Link href={href} className="inline-flex min-h-9 items-center hover:text-sky hover:underline">
+                          {label}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div className="bg-[#2b3036] text-sm text-white/85">
+            <div className="container-wide py-6">
               <p>個人が運営する非公式サイトです。VATSIM・VATJPNの公式サイトではありません。</p>
               <p lang="en">Unofficial. Not for real-world navigation.</p>
             </div>
-            <nav aria-label="フッター">
-              <ul className="flex flex-wrap gap-x-5 sm:flex-col sm:items-end">
-                {[
-                  ['/about', '運営者情報'],
-                  ['/privacy', 'プライバシーポリシー'],
-                  ['/terms', '利用規約'],
-                ].map(([href, label]) => (
-                  <li key={href}>
-                    <Link href={href} className="link inline-flex min-h-11 items-center sm:min-h-8">
-                      {label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </nav>
+          </div>
+          <div className="bg-sky-deep">
+            <p className="container-wide py-4 text-right text-xs text-white/80">© {SITE_NAME}</p>
           </div>
         </footer>
         <AdSenseScript />

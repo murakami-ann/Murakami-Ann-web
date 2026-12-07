@@ -1,49 +1,72 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 
+import { SkyArt } from '@/components/SkyArt'
 import { formatDate, type ListedPost } from '@/lib/posts'
 
-/** 小さな付記（会員限定・English）。標識の黄の小さな四角で示す */
-export const Badge = ({ children }: { children: ReactNode; tone?: 'accent' | 'muted' }) => (
-  <span className="inline-flex items-center gap-1.5 text-[0.8125rem] font-semibold whitespace-nowrap text-muted">
-    <span aria-hidden className="size-2 bg-sign ring-1 ring-sign-ink/40" />
-    {children}
-  </span>
+export const Badge = ({ children, tone = 'accent' }: { children: ReactNode; tone?: 'accent' | 'muted' }) => (
+  <span className={`tag ${tone === 'accent' ? 'tag-amber' : ''}`}>{children}</span>
 )
 
 /** 空の状態。何が起きているかと、次にできることを示す */
 export const EmptyState = ({ title, children }: { title: string; children?: ReactNode }) => (
-  <div className="border-y border-rule py-10">
-    <p className="font-serif text-lg">{title}</p>
-    {children ? <div className="mt-2 text-muted">{children}</div> : null}
+  <div className="card px-6 py-12 text-center">
+    <p className="text-lg font-bold">{title}</p>
+    {children ? <div className="mt-2 text-sub">{children}</div> : null}
   </div>
 )
 
-/**
- * 記事一覧。航法ログのように、左の欄に日付、右に題を置く。箱にはしない。
- */
+type Media = { url?: string | null; alt?: string | null; sizes?: { card?: { url?: string | null } | null } | null }
+
+const cardImage = (img: ListedPost['heroImage']) => {
+  if (!img || typeof img !== 'object') return null
+  const m = img as Media
+  const url = m.sizes?.card?.url || m.url
+  return url ? { url, alt: m.alt ?? '' } : null
+}
+
+/** 記事カード。画像は見出し画像（card サイズ）。ない記事は空の図柄で代用する */
+const PostCard = ({ p }: { p: ListedPost }) => {
+  const img = cardImage(p.heroImage)
+  return (
+    <li lang={p.language === 'en' ? 'en' : undefined} className="h-full">
+      <Link href={`/posts/${p.slug}`} className="card group flex h-full flex-col transition-shadow hover:shadow-[0_6px_24px_rgb(11_37_69/0.16)]">
+        <div className="relative aspect-[16/9] overflow-hidden bg-linear-to-br from-sky-deep via-sky to-sky-light">
+          {img ? (
+            // R2 の公開URLを直接読むため next/image は使わない
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={img.url} alt={img.alt} loading="lazy" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]" />
+          ) : (
+            <>
+              <SkyArt />
+              {p.categoryName ? (
+                <span className="absolute bottom-3 left-4 text-sm font-bold tracking-wide text-white/90">{p.categoryName}</span>
+              ) : null}
+            </>
+          )}
+        </div>
+        <div className="flex flex-1 flex-col gap-2 p-5">
+          <p className="flex flex-wrap gap-1.5">
+            {p.categoryName ? <span className="tag">{p.categoryName}</span> : null}
+            {p.visibility === 'members' ? <Badge>会員限定</Badge> : null}
+            {p.language === 'en' ? <span className="tag bg-sub">English</span> : null}
+          </p>
+          <time className="text-[0.8125rem] text-sub tabular-nums">{formatDate(p.publishedAt).replaceAll('-', '.')}</time>
+          <p className="text-[1.0625rem] leading-snug font-bold group-hover:text-sky">{p.title}</p>
+          {p.excerpt && !p.locked ? <p className="line-clamp-2 text-sm text-sub">{p.excerpt}</p> : null}
+        </div>
+      </Link>
+    </li>
+  )
+}
+
 export const PostList = ({ posts, empty }: { posts: ListedPost[]; empty?: ReactNode }) =>
   posts.length === 0 ? (
     <EmptyState title="まだ記事がありません">{empty ?? '記事は準備中です。'}</EmptyState>
   ) : (
-    <ul className="border-t border-ink">
+    <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
       {posts.map((p) => (
-        <li key={p.id} lang={p.language === 'en' ? 'en' : undefined} className="border-b border-rule">
-          <Link href={`/posts/${p.slug}`} className="group grid gap-1 py-5 sm:grid-cols-[8.5rem_1fr] sm:gap-6">
-            <time className="figures pt-1 text-[0.9375rem] text-muted">{formatDate(p.publishedAt)}</time>
-            <div className="min-w-0">
-              <p className="font-serif text-[1.1875rem] leading-snug font-semibold underline decoration-transparent decoration-2 underline-offset-[6px] transition-colors group-hover:decoration-sign">
-                {p.title}
-              </p>
-              {p.excerpt && !p.locked ? <p className="mt-1.5 line-clamp-2 text-[0.9375rem] text-muted">{p.excerpt}</p> : null}
-              <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[0.8125rem] text-muted">
-                {p.categoryName ? <span>{p.categoryName}</span> : null}
-                {p.visibility === 'members' ? <Badge>会員限定</Badge> : null}
-                {p.language === 'en' ? <Badge>English</Badge> : null}
-              </p>
-            </div>
-          </Link>
-        </li>
+        <PostCard key={p.id} p={p} />
       ))}
     </ul>
   )

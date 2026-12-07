@@ -7,6 +7,7 @@ import { getMembershipStage } from './env'
 import { getViewer } from './viewer'
 
 export type ListedPost = Pick<Post, 'id' | 'title' | 'slug' | 'excerpt' | 'visibility' | 'language' | 'publishedAt' | 'checkedAt'> & {
+  heroImage?: Post['heroImage']
   locked: boolean
   categoryName?: string
 }
@@ -53,6 +54,7 @@ export const listPosts = async (where: Where = {}, limit = 30): Promise<ListedPo
         publishedAt: p.publishedAt,
         excerpt: null,
         checkedAt: null,
+        heroImage: null,
         locked: true,
         categoryName: typeof p.category === 'object' ? p.category?.name : undefined,
       })

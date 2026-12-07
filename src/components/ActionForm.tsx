@@ -7,7 +7,7 @@ export type ActionState = { ok?: boolean; message?: string } | null
 export const FormMessage = ({ ok, children }: { ok?: boolean; children: ReactNode }) => (
   <p
     role="status"
-    className={`flex items-start gap-2 border-l-4 py-1.5 pl-3 text-[0.9375rem] ${ok ? 'border-ok text-ok' : 'border-err text-err'}`}
+    className={`flex items-start gap-2 rounded-md border-l-4 px-3 py-2 text-[0.9375rem] font-semibold ${ok ? 'border-ok bg-ok/10 text-ok' : 'border-err bg-err/10 text-err'}`}
   >
     <span aria-hidden className="font-semibold">
       {ok ? '✓' : '!'}
@@ -36,7 +36,11 @@ export const ActionForm = ({
   const [state, formAction, pending] = useActionState(action, null)
   const btn = danger ? 'btn-danger' : quiet ? 'btn-secondary' : 'btn'
   return (
-    <form className="grid gap-4" action={formAction} key={resetOnSuccess && state?.ok ? state.message : undefined}>
+    <form
+      className="grid gap-4"
+      action={formAction}
+      key={resetOnSuccess && state?.ok ? state.message : undefined}
+    >
       {children}
       <div>
         <button type="submit" disabled={pending} className={quiet ? `${btn} btn-small` : btn}>

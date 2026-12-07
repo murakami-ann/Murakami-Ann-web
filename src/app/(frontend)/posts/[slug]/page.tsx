@@ -16,6 +16,7 @@ import { tierAtLeast } from '@/lib/tiers'
 import { getViewer } from '@/lib/viewer'
 
 import { Breadcrumb } from '../../Breadcrumb'
+import { PageBand } from '../../PageBand'
 import { Badge, PostList } from '../../PostList'
 import { deleteComment, postComment, submitBackgroundNote, submitReport } from '../../actions'
 
@@ -74,33 +75,40 @@ export default async function PostPage({ params }: Props) {
 
   if (loaded.locked) {
     return (
-      <article className="mx-auto max-w-6xl px-4 sm:px-8" lang={lang}>
-        <header className="max-w-[40em] pt-12 pb-8">
-          <Badge>会員限定</Badge>
-          <h1 className="page-title mt-3">{loaded.post.title}</h1>
-        </header>
-        <div className="max-w-[40em] border-t-4 border-ink pt-6" lang="ja">
-          {suspendedMember ? (
-            <p>このアカウントは利用停止中のため、会員限定記事を読めません。</p>
-          ) : (
-            <>
-              <p className="font-serif text-xl">この記事は会員（ブロンズ以上）が読めます</p>
-              <p className="mt-2 text-muted">メールアドレスだけで登録できます。登録は無料です。</p>
-              <div className="mt-6 flex flex-wrap gap-3">
-                <Link className="btn" href="/account/register">
-                  会員登録
-                </Link>
-                <Link className="btn-secondary" href={`/account/login?next=/posts/${slug}`}>
-                  ログイン
-                </Link>
-              </div>
-            </>
-          )}
+      <>
+        <PageBand lang={lang}>
+          <Breadcrumb items={[{ href: '/', label: 'ホーム' }]} />
+          <p className="mt-4">
+            <Badge>会員限定</Badge>
+          </p>
+          <h1 className="page-title mt-3 max-w-[30em]">{loaded.post.title}</h1>
+        </PageBand>
+        <div className="section section-mist" lang={lang}>
+          <div className="mx-auto max-w-[760px] px-5">
+            <div className="card p-6 text-center sm:p-10" lang="ja">
+              {suspendedMember ? (
+                <p>このアカウントは利用停止中のため、会員限定記事を読めません。</p>
+              ) : (
+                <>
+                  <p className="text-xl font-bold">この記事は会員（ブロンズ以上）が読めます</p>
+                  <p className="mt-2 text-sub">メールアドレスだけで登録できます。登録は無料です。</p>
+                  <div className="mt-8 flex flex-wrap justify-center gap-3">
+                    <Link className="btn-amber" href="/account/register">
+                      会員登録
+                    </Link>
+                    <Link className="btn-white border-2 border-ink shadow-none" href={`/account/login?next=/posts/${slug}`}>
+                      ログイン
+                    </Link>
+                  </div>
+                </>
+              )}
+            </div>
+            <div className="mt-10">
+              <UnofficialNotice settings={settings} lang={lang} />
+            </div>
+          </div>
         </div>
-        <div className="mt-16">
-          <UnofficialNotice settings={settings} lang={lang} />
-        </div>
-      </article>
+      </>
     )
   }
 
@@ -140,216 +148,233 @@ export default async function PostPage({ params }: Props) {
     ? { checked: 'Checked', sources: 'Sources', noSources: 'No sources listed.', stale: 'This article was last checked over a year ago. Information may be out of date.' }
     : { checked: '確認日', sources: '出典', noSources: '出典の記載はありません。', stale: '確認日から1年以上たっています。情報が古い可能性があります。' }
 
-  return (
-    <article className="mx-auto max-w-6xl px-4 sm:px-8" lang={lang}>
-      <Breadcrumb items={[{ href: '/', label: 'ホーム' }, ...(category ? [{ href: `/categories/${category.slug}`, label: category.name }] : [])]} />
+  const hero = post.heroImage && typeof post.heroImage === 'object' ? post.heroImage : null
+  const heroUrl = hero ? hero.sizes?.wide?.url || hero.url : null
 
-      <header className="max-w-[40em] pt-6 pb-8">
-        <h1 className="page-title">{post.title}</h1>
-        <p className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1 text-[0.9375rem] text-muted">
-          {post.publishedAt ? <time className="figures">{formatDate(post.publishedAt)}</time> : null}
-          {author ? <span>{author.penName}</span> : null}
+  return (
+    <article lang={lang}>
+      <PageBand lang={lang}>
+        <Breadcrumb items={[{ href: '/', label: 'ホーム' }, ...(category ? [{ href: `/categories/${category.slug}`, label: category.name }] : [])]} />
+        <p className="mt-4 flex flex-wrap gap-1.5">
+          {category ? <span className="tag bg-white text-sky-deep">{category.name}</span> : null}
           {post.visibility === 'members' ? <Badge>会員限定</Badge> : null}
         </p>
-      </header>
+        <h1 className="page-title mt-3 max-w-[30em]">{post.title}</h1>
+        <p className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1 text-[0.9375rem] text-white/90">
+          {post.publishedAt ? <time className="tabular-nums">{formatDate(post.publishedAt).replaceAll('-', '.')}</time> : null}
+          {author ? <span>{author.penName}</span> : null}
+        </p>
+      </PageBand>
 
-      {/* 出典: 航空図の欄外注記のように、確認日とAIRACを数字で大きく見せる */}
-      <section aria-label={t.sources} className="mb-12 max-w-[40em] border-y border-ink py-4">
-        <dl className="flex flex-wrap gap-x-10 gap-y-2">
-          <div>
-            <dt className="text-[0.8125rem] text-muted">{t.checked}</dt>
-            <dd className="figures text-[1.375rem] leading-tight font-semibold">{checked ? formatDate(post.checkedAt) : '—'}</dd>
-          </div>
-          <div>
-            <dt className="text-[0.8125rem] text-muted">AIRAC</dt>
-            <dd className="figures text-[1.375rem] leading-tight font-semibold">{airac?.ident ?? '—'}</dd>
-          </div>
-        </dl>
-        <div className="mt-4 text-[0.9375rem]">
-          <p className="text-[0.8125rem] text-muted">{t.sources}</p>
-          {post.sources?.length ? (
-            <ol className="mt-1 list-decimal space-y-1 pl-5 marker:font-sign marker:text-muted">
-              {post.sources.map((s) => (
-                <li key={s.id}>
-                  {s.url ? (
-                    <a href={s.url} rel="noopener noreferrer nofollow" target="_blank" className="link">
-                      {s.title}
-                    </a>
-                  ) : (
-                    s.title
-                  )}
-                  {s.checkedAt ? <span className="figures ml-2 text-sm text-muted">{formatDate(s.checkedAt)}</span> : null}
-                </li>
-              ))}
-            </ol>
-          ) : (
-            <p className="mt-1 text-muted">{t.noSources}</p>
-          )}
-        </div>
-        {isStale(post.checkedAt) ? (
-          <p role="note" className="caution mt-4">
-            {t.stale}
-          </p>
-        ) : null}
-      </section>
-
-      <RichText id="post-body" data={post.content as SerializedEditorState} />
-      {member ? <ReadTracker postId={post.id} targetId="post-body" /> : null}
-
-      <div className="max-w-[40em]">
-        {notes.docs.length > 0 ? (
-          <section aria-labelledby="notes-h" className="mt-16">
-            <h2 id="notes-h" className="section-title mb-4">
-              背景情報・出典の追加
-            </h2>
-            <ul className="space-y-6">
-              {notes.docs.map((n) => (
-                <li key={n.id} className="border-l-2 border-sign pl-4">
-                  <p className="leading-relaxed whitespace-pre-wrap">{n.body}</p>
-                  {n.sources?.length ? (
-                    <ul className="mt-2 space-y-1 text-[0.9375rem]">
-                      {n.sources.map((s) => (
-                        <li key={s.id}>
-                          {s.url ? (
-                            <a href={s.url} rel="noopener noreferrer nofollow ugc" target="_blank" className="link">
-                              {s.title}
-                            </a>
-                          ) : (
-                            s.title
-                          )}
-                        </li>
-                      ))}
-                    </ul>
-                  ) : null}
-                  <p className="mt-2 text-[0.8125rem] text-muted">会員からの{n.kind === 'addition' ? '追加' : '提案'}（書き手が確認済み）</p>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ) : null}
-
-        <div className="mt-16">
-          <UnofficialNotice settings={settings} lang={lang} />
-        </div>
-        <AdSlot slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT_ARTICLE} />
-
-        {related.length > 0 ? (
-          <section aria-labelledby="related-h" className="mt-16" lang="ja">
-            <h2 id="related-h" className="section-title mb-5">
-              {category ? `${category.name}の記事` : 'ほかの記事'}
-            </h2>
-            <PostList posts={related} />
-            {category ? (
-              <p className="mt-4 text-[0.9375rem]">
-                <Link href={`/categories/${category.slug}`} className="link">
-                  {category.name}の記事をすべて見る
-                </Link>
-              </p>
+      <div className="section section-mist pt-10 sm:pt-14">
+        <div className="mx-auto max-w-[860px] px-5">
+          <div className="card px-5 py-8 sm:px-12 sm:py-12">
+            {heroUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={heroUrl} alt={hero?.alt ?? ''} className="mb-10 w-full rounded-lg" />
             ) : null}
-          </section>
-        ) : null}
 
-        {member && stage >= 1 ? (
-          <section aria-label="会員の操作" className="mt-16" lang="ja">
-            <details className="disclosure">
-              <summary>誤り報告・情報提供</summary>
-              <div>
-                <ActionForm action={submitReport} submitLabel="送信する">
-                  <input type="hidden" name="postId" value={post.id} />
-                  <label className="field">
-                    種類
-                    <select name="type" defaultValue="errorReport" className="input">
-                      <option value="errorReport">誤り報告</option>
-                      <option value="infoProvision">情報提供</option>
-                    </select>
-                  </label>
-                  <label className="field">
-                    内容
-                    <textarea name="body" required maxLength={4000} className="input" />
-                  </label>
-                  <label className="field">
-                    <span>
-                      根拠となる公開資料のURL <span className="hint">（任意）</span>
-                    </span>
-                    <input type="url" name="sourceUrl" className="input" placeholder="https://" />
-                  </label>
-                  <p className="hint">個人を特定できる情報、内部資料、非公開の運用は書かないでください。</p>
-                </ActionForm>
+            {/* 出典パネル: 確認日とAIRACを大きく */}
+            <section aria-label={t.sources} className="mb-10 rounded-lg border-2 border-sky/20">
+              <dl className="grid grid-cols-2 divide-x divide-sky/20 bg-sky/5">
+                <div className="px-5 py-3">
+                  <dt className="text-[0.8125rem] font-bold text-sky">{t.checked}</dt>
+                  <dd className="text-xl font-bold tabular-nums">{checked ? formatDate(post.checkedAt) : '—'}</dd>
+                </div>
+                <div className="px-5 py-3">
+                  <dt className="text-[0.8125rem] font-bold text-sky">AIRAC</dt>
+                  <dd className="text-xl font-bold tabular-nums">{airac?.ident ?? '—'}</dd>
+                </div>
+              </dl>
+              <div className="border-t-2 border-sky/20 px-5 py-4 text-[0.9375rem]">
+                <p className="text-[0.8125rem] font-bold text-sky">{t.sources}</p>
+                {post.sources?.length ? (
+                  <ol className="mt-1 list-decimal space-y-1 pl-5 marker:font-bold marker:text-sky">
+                    {post.sources.map((s) => (
+                      <li key={s.id}>
+                        {s.url ? (
+                          <a href={s.url} rel="noopener noreferrer nofollow" target="_blank" className="link">
+                            {s.title}
+                          </a>
+                        ) : (
+                          s.title
+                        )}
+                        {s.checkedAt ? <span className="ml-2 text-sm text-sub tabular-nums">{formatDate(s.checkedAt)}</span> : null}
+                      </li>
+                    ))}
+                  </ol>
+                ) : (
+                  <p className="mt-1 text-sub">{t.noSources}</p>
+                )}
+                {isStale(post.checkedAt) ? (
+                  <p role="note" className="caution mt-4">
+                    {t.stale}
+                  </p>
+                ) : null}
               </div>
-            </details>
+            </section>
 
-            {stage >= 2 && tierAtLeast(member.tier, 'platinum') ? (
+            <RichText id="post-body" data={post.content as SerializedEditorState} />
+            {member ? <ReadTracker postId={post.id} targetId="post-body" /> : null}
+
+            {notes.docs.length > 0 ? (
+              <section aria-labelledby="notes-h" className="mt-14">
+                <h2 id="notes-h" className="mb-4 text-xl font-bold">
+                  背景情報・出典の追加
+                </h2>
+                <ul className="space-y-4">
+                  {notes.docs.map((n) => (
+                    <li key={n.id} className="rounded-lg bg-mist px-5 py-4">
+                      <p className="leading-relaxed whitespace-pre-wrap">{n.body}</p>
+                      {n.sources?.length ? (
+                        <ul className="mt-2 space-y-1 text-[0.9375rem]">
+                          {n.sources.map((s) => (
+                            <li key={s.id}>
+                              {s.url ? (
+                                <a href={s.url} rel="noopener noreferrer nofollow ugc" target="_blank" className="link">
+                                  {s.title}
+                                </a>
+                              ) : (
+                                s.title
+                              )}
+                            </li>
+                          ))}
+                        </ul>
+                      ) : null}
+                      <p className="mt-2 text-[0.8125rem] text-sub">会員からの{n.kind === 'addition' ? '追加' : '提案'}（書き手が確認済み）</p>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
+
+            <div className="mt-14">
+              <UnofficialNotice settings={settings} lang={lang} />
+            </div>
+          </div>
+
+          <AdSlot slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT_ARTICLE} />
+
+          {member && stage >= 1 ? (
+            <section aria-label="会員の操作" className="mt-10" lang="ja">
               <details className="disclosure">
-                <summary>背景情報・出典を{member.tier === 'diamond' ? '追加する' : '提案する'}</summary>
+                <summary>誤り報告・情報提供</summary>
                 <div>
-                  <ActionForm action={submitBackgroundNote} submitLabel="送信する">
+                  <ActionForm action={submitReport} submitLabel="送信する">
                     <input type="hidden" name="postId" value={post.id} />
                     <label className="field">
+                      種類
+                      <select name="type" defaultValue="errorReport" className="input">
+                        <option value="errorReport">誤り報告</option>
+                        <option value="infoProvision">情報提供</option>
+                      </select>
+                    </label>
+                    <label className="field">
                       内容
-                      <textarea name="body" required maxLength={2000} className="input" />
+                      <textarea name="body" required maxLength={4000} className="input" />
                     </label>
                     <label className="field">
-                      出典の資料名
-                      <input type="text" name="sourceTitle" maxLength={200} className="input" />
-                    </label>
-                    <label className="field">
-                      出典のURL
+                      <span>
+                        根拠となる公開資料のURL <span className="hint">（任意）</span>
+                      </span>
                       <input type="url" name="sourceUrl" className="input" placeholder="https://" />
                     </label>
-                    <p className="hint">書き手が承認するまで公開されません。</p>
+                    <p className="hint">個人を特定できる情報、内部資料、非公開の運用は書かないでください。</p>
                   </ActionForm>
                 </div>
               </details>
-            ) : null}
-          </section>
-        ) : null}
 
-        {comments ? (
-          <section aria-labelledby="comments-h" className="mt-16" lang="ja">
-            <h2 id="comments-h" className="section-title mb-4">
-              コメント <span className="figures ml-1 text-base font-normal text-muted">{comments.docs.length}</span>
-            </h2>
-            {comments.docs.length === 0 ? <p className="text-muted">まだコメントはありません。</p> : null}
-            <ul>
-              {comments.docs.map((c) => {
-                const mine = member && c.member != null && String(typeof c.member === 'object' ? c.member.id : c.member) === String(member.id)
-                return (
-                  <li key={c.id} className="border-b border-rule py-5">
-                    <p className="flex flex-wrap gap-x-4 text-[0.9375rem]">
-                      <span className="font-semibold">{c.authorName}</span>
-                      <time className="figures text-muted">{formatDate(c.createdAt)}</time>
-                    </p>
-                    <p className="mt-1 leading-relaxed whitespace-pre-wrap">{c.body}</p>
-                    {mine ? (
-                      <div className="mt-3">
-                        <ActionForm action={deleteComment} submitLabel="自分のコメントを削除" resetOnSuccess={false} quiet>
-                          <input type="hidden" name="commentId" value={c.id} />
-                          <input type="hidden" name="path" value={path} />
-                        </ActionForm>
-                      </div>
-                    ) : null}
-                  </li>
-                )
-              })}
-            </ul>
-            {member?.tier === 'diamond' ? (
-              <div className="mt-8">
-                <ActionForm action={postComment} submitLabel="コメントする">
-                  <input type="hidden" name="postId" value={post.id} />
-                  <input type="hidden" name="path" value={path} />
-                  <label className="field">
-                    コメント
-                    <textarea name="body" required maxLength={1000} className="input" />
-                    <span className="hint">投稿と同時に公開されます。編集はできません。</span>
-                  </label>
-                </ActionForm>
-              </div>
-            ) : (
-              <p className="mt-4 text-[0.9375rem] text-muted">コメントできるのはダイヤモンド会員だけです。個別の相談には応じていません。</p>
-            )}
-          </section>
-        ) : null}
+              {stage >= 2 && tierAtLeast(member.tier, 'platinum') ? (
+                <details className="disclosure">
+                  <summary>背景情報・出典を{member.tier === 'diamond' ? '追加する' : '提案する'}</summary>
+                  <div>
+                    <ActionForm action={submitBackgroundNote} submitLabel="送信する">
+                      <input type="hidden" name="postId" value={post.id} />
+                      <label className="field">
+                        内容
+                        <textarea name="body" required maxLength={2000} className="input" />
+                      </label>
+                      <label className="field">
+                        出典の資料名
+                        <input type="text" name="sourceTitle" maxLength={200} className="input" />
+                      </label>
+                      <label className="field">
+                        出典のURL
+                        <input type="url" name="sourceUrl" className="input" placeholder="https://" />
+                      </label>
+                      <p className="hint">書き手が承認するまで公開されません。</p>
+                    </ActionForm>
+                  </div>
+                </details>
+              ) : null}
+            </section>
+          ) : null}
+
+          {comments ? (
+            <section aria-labelledby="comments-h" className="card mt-10 px-5 py-8 sm:px-10" lang="ja">
+              <h2 id="comments-h" className="mb-4 text-xl font-bold">
+                コメント <span className="ml-1 text-base font-normal text-sub">{comments.docs.length}件</span>
+              </h2>
+              {comments.docs.length === 0 ? <p className="text-sub">まだコメントはありません。</p> : null}
+              <ul>
+                {comments.docs.map((c) => {
+                  const mine = member && c.member != null && String(typeof c.member === 'object' ? c.member.id : c.member) === String(member.id)
+                  return (
+                    <li key={c.id} className="border-b border-line py-5 last:border-b-0">
+                      <p className="flex flex-wrap gap-x-4 text-[0.9375rem]">
+                        <span className="font-bold">{c.authorName}</span>
+                        <time className="text-sub tabular-nums">{formatDate(c.createdAt)}</time>
+                      </p>
+                      <p className="mt-1 leading-relaxed whitespace-pre-wrap">{c.body}</p>
+                      {mine ? (
+                        <div className="mt-3">
+                          <ActionForm action={deleteComment} submitLabel="自分のコメントを削除" resetOnSuccess={false} quiet>
+                            <input type="hidden" name="commentId" value={c.id} />
+                            <input type="hidden" name="path" value={path} />
+                          </ActionForm>
+                        </div>
+                      ) : null}
+                    </li>
+                  )
+                })}
+              </ul>
+              {member?.tier === 'diamond' ? (
+                <div className="mt-6">
+                  <ActionForm action={postComment} submitLabel="コメントする">
+                    <input type="hidden" name="postId" value={post.id} />
+                    <input type="hidden" name="path" value={path} />
+                    <label className="field">
+                      コメント
+                      <textarea name="body" required maxLength={1000} className="input" />
+                      <span className="hint">投稿と同時に公開されます。編集はできません。</span>
+                    </label>
+                  </ActionForm>
+                </div>
+              ) : (
+                <p className="mt-4 text-[0.9375rem] text-sub">コメントできるのはダイヤモンド会員だけです。個別の相談には応じていません。</p>
+              )}
+            </section>
+          ) : null}
+        </div>
       </div>
+
+      {related.length > 0 ? (
+        <section aria-labelledby="related-h" className="section" lang="ja">
+          <div className="container-wide">
+            <div className="section-head">
+              <h2 id="related-h">{category ? `${category.name}の記事` : 'ほかの記事'}</h2>
+            </div>
+            <PostList posts={related} />
+            {category ? (
+              <p className="mt-10 text-center">
+                <Link href={`/categories/${category.slug}`} className="btn">
+                  {category.name}の記事一覧
+                </Link>
+              </p>
+            ) : null}
+          </div>
+        </section>
+      ) : null}
     </article>
   )
 }

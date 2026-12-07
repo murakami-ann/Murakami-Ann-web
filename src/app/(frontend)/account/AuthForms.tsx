@@ -63,7 +63,7 @@ export const LoginForm = () => {
       <Msg msg={msg} />
       <p className="hint">
         <Link className="link" href="/account/forgot-password">パスワードを忘れた場合</Link>
-        <span aria-hidden className="mx-2 text-rule">/</span>
+        <span aria-hidden className="mx-2 text-line">/</span>
         <Link className="link" href="/account/register">会員登録</Link>
       </p>
     </form>
@@ -118,13 +118,13 @@ export const RegisterForm = ({ turnstileSiteKey }: { turnstileSiteKey?: string }
         <span className="hint">2〜20文字。コメントに表示されます。実名・Discord名・CIDは使わないでください。</span>
       </label>
       <label className="flex min-h-11 items-start gap-3 text-sm text-ink">
-        <input className="mt-1 size-5 shrink-0 accent-ink" type="checkbox" name="agree" required />
+        <input className="mt-1 size-5 shrink-0 accent-sky" type="checkbox" name="agree" required />
         <span>
           <Link className="link" href="/terms" target="_blank">利用規約</Link>と<Link className="link" href="/privacy" target="_blank">プライバシーポリシー</Link>に同意します
         </span>
       </label>
       <label className="flex min-h-11 items-start gap-3 text-sm text-ink">
-        <input className="mt-1 size-5 shrink-0 accent-ink" type="checkbox" name="ageConfirmed" required />
+        <input className="mt-1 size-5 shrink-0 accent-sky" type="checkbox" name="ageConfirmed" required />
         <span>18歳以上です。または、18歳未満で保護者の同意を得ています</span>
       </label>
       {turnstileSiteKey ? (

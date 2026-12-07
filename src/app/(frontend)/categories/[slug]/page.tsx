@@ -6,6 +6,7 @@ import { listPosts } from '@/lib/posts'
 import { getViewer } from '@/lib/viewer'
 
 import { Breadcrumb } from '../../Breadcrumb'
+import { PageBand } from '../../PageBand'
 import { PostList } from '../../PostList'
 
 export const dynamic = 'force-dynamic'
@@ -27,30 +28,33 @@ export default async function CategoryPage({ params }: Props) {
   const category = await getCategory((await params).slug)
   if (!category) notFound()
   const posts = await listPosts({ category: { equals: category.id } }, 100)
+  const lang = category.language === 'en' ? 'en' : undefined
   return (
-    <div className="mx-auto max-w-6xl px-4 sm:px-8" lang={category.language === 'en' ? 'en' : undefined}>
-      <Breadcrumb items={[{ href: '/', label: 'ホーム' }]} />
-      <header className="max-w-[40em] pt-6 pb-10">
-        <h1 className="page-title">{category.name}</h1>
-        {category.description ? <p className="lead mt-3">{category.description}</p> : null}
-        <p className="mt-3 text-sm text-muted" lang="ja">
-          記事 <span className="figures text-base text-ink">{posts.length}</span> 本
-        </p>
-      </header>
-      <div className="max-w-[48rem]">
-        <PostList
-          posts={posts}
-          empty={
-            <>
-              このカテゴリの記事は準備中です。
-              <Link href="/" className="link">
-                新しい記事
-              </Link>
-              をご覧ください。
-            </>
-          }
-        />
-      </div>
-    </div>
+    <>
+      <PageBand lang={lang}>
+        <Breadcrumb items={[{ href: '/', label: 'ホーム' }]} />
+        <h1 className="page-title mt-4">{category.name}</h1>
+        {category.description ? <p className="mt-3 max-w-[40em] text-white/90">{category.description}</p> : null}
+      </PageBand>
+      <section className="section section-mist" lang={lang}>
+        <div className="container-wide">
+          <p className="mb-6 text-sm text-sub" lang="ja">
+            {posts.length} 件の記事
+          </p>
+          <PostList
+            posts={posts}
+            empty={
+              <>
+                このカテゴリの記事は準備中です。
+                <Link href="/" className="link">
+                  トップページ
+                </Link>
+                から新しい記事をご覧ください。
+              </>
+            }
+          />
+        </div>
+      </section>
+    </>
   )
 }

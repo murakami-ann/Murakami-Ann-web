@@ -1,12 +1,18 @@
 import type { ReactNode } from 'react'
 
-/** ログイン・登録などの短いフォーム画面の共通枠。1画面1目的で、余計な要素を置かない */
+import { PageBand } from '../PageBand'
+
+/** ログイン・登録などの短いフォーム画面の共通枠。灰色の段の上に白いカードを1枚置く */
 export const AuthShell = ({ title, lead, children }: { title: string; lead?: ReactNode; children: ReactNode }) => (
-  <div className="mx-auto max-w-6xl px-4 sm:px-8">
-    <div className="max-w-[28rem] pt-14 sm:pt-20">
+  <>
+    <PageBand>
       <h1 className="page-title">{title}</h1>
-      {lead ? <p className="mt-3 leading-relaxed text-muted">{lead}</p> : null}
-      <div className="mt-8 border-t-4 border-ink pt-6">{children}</div>
+      {lead ? <p className="mt-3 max-w-[36em] text-white/90">{lead}</p> : null}
+    </PageBand>
+    <div className="section section-mist pt-10 sm:pt-14">
+      <div className="mx-auto max-w-[520px] px-5">
+        <div className="card p-6 sm:p-8">{children}</div>
+      </div>
     </div>
-  </div>
+  </>
 )

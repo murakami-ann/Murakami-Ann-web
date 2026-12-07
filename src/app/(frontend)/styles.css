@@ -1,38 +1,32 @@
 /*
- * 村上庵 B案（frontend-design スキル）— 「庵の覚え書き × 空港の標識」
+ * 村上庵 C案 — 参考: 法人向け旅行サービスのサイト構成（構成の考え方だけを借り、ロゴ・文言・写真・配色の組み合わせは使わない）
  *
- * 題材: フライトシムを扱う個人の覚え書き。強い要素は1つだけ ―― 空港の誘導標識。
- *   - 位置標識（黒地に黄文字）＝「いまここ」。サイト名と、ナビの現在地にだけ使う
- *   - 方向標識（黄地に黒文字）＝「行き先」。ナビのほかの行き先に使う
- *   それ以外は紙と墨の静かな読み物に徹する。カードを並べない、角丸をそろえない、装飾の影を使わない。
- *
- * 色（5色＋状態色2色）
- *   paper  #F2F3EE  わずかに緑みの灰白（チャートの地の色。クリーム色は避ける）
- *   ink    #1C2124  本文・罫線
- *   muted  #545C60  補足（paper 上で 6:1 以上）
- *   rule   #CFD3CB  区切り
- *   sign   #F2C230  標識の黄
- *   ok     #2F6B47 / err #9B2C1F
- * 文字
- *   見出し: Zen Old Mincho（庵の静けさ）
- *   本文: 端末の角ゴシック（長文を読み疲れさせない）
- *   標識・数字: Barlow Semi Condensed（標識の詰まった字形。日付・AIRACもこれで等幅数字）
- * 配置: 左寄せの1段組み。本文は40字前後で折り返す。
+ * 構成: 全幅のメインビジュアル → 中央見出し＋説明 → 写真付きカードの一覧 → 枠で囲んだカテゴリ → サイトマップ付きフッター
+ *       セクションごとに白と薄い灰色の背景を交互に塗り分ける。各一覧の最後に黒いボタンを1つ置く。
+ * 色（独自）:
+ *   sky-deep  #0b2545  夜明け前の空（ヘッダー・帯）
+ *   sky       #13467e  見出し下の説明・タグ
+ *   sky-light #2c7cc0  グラデーションの明るい側
+ *   amber     #f2b705  主ボタン（滑走路灯の黄）
+ *   ink       #23272b  本文
+ *   sub       #5b636b  補足（白・灰色の上で 5:1 以上）
+ *   mist      #f1f3f5  灰色の段の背景
+ * VATSIM・VATJPN と見間違えないよう、ロゴや肩書きは置かず、非公式注記をメインビジュアル直下に置く。
  */
 @import 'tailwindcss';
 
 @theme {
-  --color-paper: #f2f3ee;
-  --color-ink: #1c2124;
-  --color-muted: #545c60;
-  --color-rule: #cfd3cb;
-  --color-sign: #f2c230;
-  --color-sign-ink: #121516;
-  --color-ok: #2f6b47;
-  --color-err: #9b2c1f;
-  --font-sans: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic UI', 'Meiryo', system-ui, sans-serif;
-  --font-serif: var(--font-mincho), 'Hiragino Mincho ProN', 'Yu Mincho', serif;
-  --font-sign: var(--font-barlow), 'Arial Narrow', sans-serif;
+  --color-sky-deep: #0b2545;
+  --color-sky: #13467e;
+  --color-sky-light: #2c7cc0;
+  --color-amber: #f2b705;
+  --color-ink: #23272b;
+  --color-sub: #5b636b;
+  --color-mist: #f1f3f5;
+  --color-line: #d9dde2;
+  --color-ok: #1f7a4c;
+  --color-err: #b42318;
+  --font-sans: 'Noto Sans JP', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', 'Meiryo', system-ui, sans-serif;
 }
 
 @layer base {
@@ -41,22 +35,11 @@
     scroll-padding-top: 6rem;
   }
   body {
-    @apply bg-paper font-sans text-ink antialiased;
-    line-height: 1.85;
-  }
-  h1,
-  h2,
-  h3 {
-    @apply font-serif font-semibold;
-    font-feature-settings: 'palt';
+    @apply bg-white font-sans text-ink antialiased;
+    line-height: 1.8;
   }
   :focus-visible {
-    outline: 2px solid var(--color-ink);
-    outline-offset: 3px;
-    box-shadow: 0 0 0 5px var(--color-sign);
-  }
-  ::selection {
-    @apply bg-sign text-sign-ink;
+    @apply outline-3 outline-offset-2 outline-amber;
   }
   @media (prefers-reduced-motion: reduce) {
     *,
@@ -69,137 +52,148 @@
 }
 
 @layer components {
-  /* ---- 標識 ---- */
-  .sign {
-    @apply inline-flex min-h-11 items-center gap-2 rounded-[3px] px-3 font-sign text-[1.0625rem] leading-none font-semibold whitespace-nowrap;
+  .container-wide {
+    @apply mx-auto w-full max-w-[1200px] px-5 sm:px-8;
   }
-  .sign-direction {
-    @apply bg-sign text-sign-ink;
+  .section {
+    @apply py-16 sm:py-24;
   }
-  .sign-direction:hover {
-    box-shadow: inset 0 0 0 2px var(--color-sign-ink);
+  .section-mist {
+    @apply bg-mist;
   }
-  /* 位置標識は黄色の内枠を持つ */
-  .sign-location {
-    @apply bg-sign-ink text-sign;
-    box-shadow: inset 0 0 0 2px var(--color-sign-ink), inset 0 0 0 3.5px var(--color-sign);
+  /* 中央の大見出し＋青い一行説明 */
+  .section-head {
+    @apply mb-10 text-center sm:mb-14;
+  }
+  .section-head h2 {
+    @apply text-[1.75rem] leading-snug font-bold tracking-wide sm:text-[2.25rem];
+  }
+  .section-head p {
+    @apply mt-3 font-semibold text-sky;
   }
 
-  .figures {
-    @apply font-sign tabular-nums tracking-wide;
+  /* 濃い帯（下層ページの見出し） */
+  .page-band {
+    @apply relative overflow-hidden bg-linear-to-br from-sky-deep via-sky to-sky-light text-white;
   }
-
-  /* ---- 文字 ---- */
   .page-title {
-    @apply font-serif text-[2rem] leading-snug text-balance sm:text-[2.5rem];
-  }
-  .section-title {
-    @apply font-serif text-[1.375rem] leading-snug;
-  }
-  .lead {
-    @apply text-[1.0625rem] leading-[1.95] text-muted;
-  }
-  .link {
-    @apply underline decoration-rule decoration-2 underline-offset-[5px] transition-colors hover:decoration-ink;
+    @apply text-[1.875rem] leading-snug font-bold tracking-wide text-balance sm:text-[2.5rem];
   }
 
-  /* ---- 操作 ---- */
+  .link {
+    @apply text-sky underline decoration-1 underline-offset-4 hover:decoration-2;
+  }
+
+  /* ボタン */
   .btn {
-    @apply inline-flex min-h-11 items-center justify-center rounded-[3px] bg-ink px-5 text-[0.9375rem] font-semibold text-paper transition-colors hover:bg-sign-ink disabled:cursor-wait disabled:opacity-60;
+    @apply inline-flex min-h-12 min-w-[14rem] items-center justify-center rounded-lg bg-ink px-8 text-[0.9375rem] font-bold text-white transition-colors hover:bg-sky-deep disabled:cursor-wait disabled:opacity-60;
+  }
+  .btn-amber {
+    @apply inline-flex min-h-14 min-w-[15rem] items-center justify-center rounded-lg bg-amber px-8 font-bold text-sky-deep shadow-lg shadow-black/20 transition-colors hover:bg-[#ffc929];
+  }
+  .btn-white {
+    @apply inline-flex min-h-14 min-w-[15rem] items-center justify-center rounded-lg bg-white px-8 font-bold text-sky-deep shadow-lg shadow-black/20 transition-colors hover:bg-mist;
   }
   .btn-secondary {
-    @apply inline-flex min-h-11 items-center justify-center rounded-[3px] border border-ink px-5 text-[0.9375rem] font-semibold text-ink transition-colors hover:bg-ink hover:text-paper;
+    @apply inline-flex min-h-12 items-center justify-center rounded-lg border-2 border-ink bg-white px-6 text-[0.9375rem] font-bold text-ink transition-colors hover:bg-ink hover:text-white;
   }
   .btn-danger {
-    @apply inline-flex min-h-11 items-center justify-center rounded-[3px] bg-err px-5 text-[0.9375rem] font-semibold text-white disabled:opacity-60;
+    @apply inline-flex min-h-12 items-center justify-center rounded-lg bg-err px-6 text-[0.9375rem] font-bold text-white disabled:opacity-60;
   }
   .btn-small {
-    @apply min-h-9 px-3 text-sm;
+    @apply min-h-9 min-w-0 px-4 text-sm;
   }
 
-  /* ---- フォーム ---- */
+  /* タグ */
+  .tag {
+    @apply inline-flex items-center rounded bg-sky px-2 py-0.5 text-[0.75rem] leading-5 font-bold text-white;
+  }
+  .tag-amber {
+    @apply bg-amber text-sky-deep;
+  }
+
+  /* カード */
+  .card {
+    @apply overflow-hidden rounded-lg bg-white shadow-[0_2px_12px_rgb(11_37_69/0.08)];
+  }
+
+  /* フォーム */
   .field {
-    @apply grid gap-1.5 text-[0.9375rem] font-semibold;
+    @apply grid gap-1.5 text-[0.9375rem] font-bold;
   }
   .input {
-    @apply min-h-11 w-full rounded-[3px] border border-muted/50 bg-white/70 px-3 py-2 text-base font-normal text-ink transition-colors placeholder:text-muted/70 hover:border-ink focus:border-ink focus:outline-none;
+    @apply min-h-12 w-full rounded-md border border-line bg-white px-3 py-2 text-base font-normal text-ink transition-colors placeholder:text-sub/70 hover:border-sub focus:border-sky focus:outline-none focus:ring-3 focus:ring-sky/20;
   }
   textarea.input {
     @apply min-h-32 resize-y leading-relaxed;
   }
   .hint {
-    @apply text-sm font-normal text-muted;
+    @apply text-sm font-normal text-sub;
   }
 
-  /* 折りたたみ: 罫線で区切るだけ。箱にしない */
   .disclosure {
-    @apply border-t border-rule;
+    @apply rounded-lg border border-line bg-white;
   }
-  .disclosure:last-of-type {
-    @apply border-b;
+  .disclosure + .disclosure {
+    @apply mt-3;
   }
   .disclosure > summary {
-    @apply flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 font-semibold;
+    @apply flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-5 font-bold;
   }
   .disclosure > summary::-webkit-details-marker {
     display: none;
   }
   .disclosure > summary::after {
     content: '';
-    @apply size-2.5 shrink-0 rotate-45 border-r-2 border-b-2 border-muted transition-transform;
+    @apply size-2.5 shrink-0 rotate-45 border-r-2 border-b-2 border-sky transition-transform;
   }
   .disclosure[open] > summary::after {
     @apply -rotate-135;
   }
   .disclosure > div {
-    @apply pb-6;
+    @apply border-t border-line px-5 py-5;
   }
 
-  /* 注意（確認日が古い等）: 黄色の帯。標識と同じ黄だが、文字は小さく */
   .caution {
-    @apply border-l-4 border-sign bg-sign/15 px-4 py-3 text-[0.9375rem];
+    @apply rounded-md border-l-4 border-amber bg-amber/15 px-4 py-3 text-[0.9375rem];
   }
 
-  /* ---- 本文 ---- */
+  /* 本文 */
   .prose-murakami {
-    @apply max-w-[40em] text-[1.0625rem] leading-[1.95];
+    @apply text-[1.0625rem] leading-[1.95];
   }
   .prose-murakami > * + * {
     @apply mt-6;
   }
   .prose-murakami h2 {
-    @apply mt-14 font-serif text-[1.5rem] leading-snug;
-  }
-  .prose-murakami h2::before {
-    content: '';
-    @apply mb-4 block h-1 w-10 bg-sign;
+    @apply mt-14 border-l-[6px] border-sky bg-mist px-4 py-2.5 text-[1.375rem] leading-snug font-bold;
   }
   .prose-murakami h3 {
-    @apply mt-10 font-serif text-[1.1875rem] leading-snug;
+    @apply mt-10 border-b-2 border-line pb-2 text-[1.1875rem] leading-snug font-bold;
   }
   .prose-murakami h4 {
-    @apply mt-8 font-semibold;
+    @apply mt-8 font-bold;
   }
   .prose-murakami a {
-    @apply underline decoration-rule decoration-2 underline-offset-[5px] hover:decoration-ink;
+    @apply text-sky underline underline-offset-4 hover:decoration-2;
   }
   .prose-murakami ul {
-    @apply list-[square] pl-6 marker:text-muted;
+    @apply list-disc pl-6 marker:text-sky;
   }
   .prose-murakami ol {
-    @apply list-decimal pl-6 marker:font-sign marker:text-muted;
+    @apply list-decimal pl-6 marker:font-bold marker:text-sky;
   }
   .prose-murakami li + li {
     @apply mt-2;
   }
   .prose-murakami blockquote {
-    @apply border-l-2 border-ink pl-5 font-serif text-muted;
+    @apply rounded-md border-l-4 border-line bg-mist px-5 py-3 text-sub;
   }
   .prose-murakami code {
-    @apply rounded-[3px] bg-ink/[0.07] px-1.5 py-0.5 text-[0.9em];
+    @apply rounded bg-mist px-1.5 py-0.5 text-[0.9em];
   }
   .prose-murakami pre {
-    @apply overflow-x-auto rounded-[3px] bg-sign-ink p-5 text-sm leading-relaxed text-paper;
+    @apply overflow-x-auto rounded-lg bg-sky-deep p-5 text-sm leading-relaxed text-white;
   }
   .prose-murakami pre code {
     @apply bg-transparent p-0 text-inherit;
@@ -209,15 +203,15 @@
   }
   .prose-murakami th,
   .prose-murakami td {
-    @apply border-b border-rule px-2 py-2 text-left align-top;
+    @apply border border-line px-3 py-2 text-left align-top;
   }
   .prose-murakami th {
-    @apply border-ink font-semibold;
+    @apply bg-mist font-bold;
   }
   .prose-murakami img {
-    @apply rounded-[3px];
+    @apply rounded-lg;
   }
   .prose-murakami hr {
-    @apply my-12 border-rule;
+    @apply my-12 border-line;
   }
 }
