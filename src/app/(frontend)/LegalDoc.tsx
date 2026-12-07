@@ -6,12 +6,12 @@ import { PageBand } from './PageBand'
 
 /** 規約類の表示。本文は運営者が管理する固定の文章なので、HTMLとして描画してよい */
 export const LegalDoc = ({ title, markdown }: { title: string; markdown: string }) => (
-  <article>
+  <article lang="ja" data-ja-only>
     <PageBand>
       <h1 className="page-title">{title}</h1>
-      <p className="mt-3 text-sm text-white/85">制定日 {LEGAL_EFFECTIVE_DATE}</p>
+      <p className="mt-3 text-sm text-brown">制定日 {LEGAL_EFFECTIVE_DATE}</p>
     </PageBand>
-    <div className="section section-mist pt-10 sm:pt-14">
+    <div className="section section-paper pt-10 sm:pt-14">
       <div className="mx-auto max-w-[860px] px-5">
         <div className="card px-5 py-8 sm:px-12 sm:py-12">
           {LEGAL_DRAFT && process.env.NODE_ENV !== 'production' ? (

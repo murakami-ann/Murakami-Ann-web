@@ -1,32 +1,35 @@
 /*
- * 村上庵 C案 — 参考: 法人向け旅行サービスのサイト構成（構成の考え方だけを借り、ロゴ・文言・写真・配色の組み合わせは使わない）
+ * 村上庵 — クリーム色版（2026-12-07）
  *
+ * 色はロゴから取る。ロゴの地色（クリーム）を面に、線の色（こげ茶）を文字とボタンに使う。
  * 構成: 全幅のメインビジュアル → 中央見出し＋説明 → 写真付きカードの一覧 → 枠で囲んだカテゴリ → サイトマップ付きフッター
- *       セクションごとに白と薄い灰色の背景を交互に塗り分ける。各一覧の最後に黒いボタンを1つ置く。
+ *       セクションごとに白と薄いクリームを交互に塗り分ける。
  * 文字: Zen Kaku Gothic New（400 / 500 / 700）
- * 色（独自）:
- *   sky-deep  #0b2545  夜明け前の空（ヘッダー・帯）
- *   sky       #13467e  見出し下の説明・タグ
- *   sky-light #2c7cc0  グラデーションの明るい側
- *   amber     #f2b705  主ボタン（滑走路灯の黄）
- *   ink       #23272b  本文
- *   sub       #5b636b  補足（白・灰色の上で 5:1 以上）
- *   mist      #f1f3f5  灰色の段の背景
+ * 色:
+ *   cream    #f1e3bf  ロゴの地色。ヘッダー・メインビジュアル・帯
+ *   paper    #faf4e4  薄いクリームの段の背景
+ *   bark     #391e0b  ロゴの線の色。見出し帯の文字、主ボタン、フッター
+ *   brown    #6b4426  リンク・タグ（白の上で 8:1、クリームの上で 6.6:1）
+ *   tan      #d9c08a  飾りの線、クリーム上の区切り
+ *   caramel  #a0612a  現在地の下線・フォーカス枠（白・クリームの上で 3:1 以上）
+ *   ink      #2b2118  本文（茶みのある黒）
+ *   sub      #6a5d50  補足（白・paper・cream の上で 4.5:1 以上）
  * VATSIM・VATJPN と見間違えないよう、ロゴや肩書きは置かず、非公式注記をメインビジュアル直下に置く。
  */
 @import 'tailwindcss';
 
 @theme {
-  --color-sky-deep: #0b2545;
-  --color-sky: #13467e;
-  --color-sky-light: #2c7cc0;
-  --color-amber: #f2b705;
-  --color-ink: #23272b;
-  --color-sub: #5b636b;
-  --color-mist: #f1f3f5;
-  --color-line: #d9dde2;
-  --color-ok: #1f7a4c;
-  --color-err: #b42318;
+  --color-cream: #f1e3bf;
+  --color-paper: #faf4e4;
+  --color-bark: #391e0b;
+  --color-brown: #6b4426;
+  --color-tan: #d9c08a;
+  --color-caramel: #a0612a;
+  --color-ink: #2b2118;
+  --color-sub: #6a5d50;
+  --color-line: #e4d7bc;
+  --color-ok: #1f6b45;
+  --color-err: #a8281c;
   --font-sans: var(--font-zen-kaku), 'Noto Sans JP', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', 'Meiryo', system-ui, sans-serif;
 }
 
@@ -40,7 +43,7 @@
     line-height: 1.8;
   }
   :focus-visible {
-    @apply outline-3 outline-offset-2 outline-amber;
+    @apply outline-3 outline-offset-2 outline-caramel;
   }
   @media (prefers-reduced-motion: reduce) {
     *,
@@ -59,8 +62,8 @@
   .section {
     @apply py-16 sm:py-24;
   }
-  .section-mist {
-    @apply bg-mist;
+  .section-paper {
+    @apply bg-paper;
   }
   /* 中央の大見出し＋青い一行説明 */
   .section-head {
@@ -70,30 +73,32 @@
     @apply text-[1.75rem] leading-snug font-bold tracking-wide sm:text-[2.25rem];
   }
   .section-head p {
-    @apply mt-3 font-semibold text-sky;
+    @apply mt-3 font-semibold text-brown;
   }
 
-  /* 濃い帯（下層ページの見出し） */
+  /* クリームの帯（メインビジュアルと下層ページの見出し） */
   .page-band {
-    @apply relative overflow-hidden bg-linear-to-br from-sky-deep via-sky to-sky-light text-white;
+    @apply relative overflow-hidden bg-cream text-bark;
+    background-image: radial-gradient(120% 90% at 85% 10%, #f8eed4 0%, transparent 60%),
+      linear-gradient(180deg, #f1e3bf 0%, #ead6a6 100%);
   }
   .page-title {
     @apply text-[1.875rem] leading-snug font-bold tracking-wide text-balance sm:text-[2.5rem];
   }
 
   .link {
-    @apply text-sky underline decoration-1 underline-offset-4 hover:decoration-2;
+    @apply text-brown underline decoration-1 underline-offset-4 hover:decoration-2;
   }
 
   /* ボタン */
   .btn {
-    @apply inline-flex min-h-12 min-w-[14rem] items-center justify-center rounded-lg bg-ink px-8 text-[0.9375rem] font-bold text-white transition-colors hover:bg-sky-deep disabled:cursor-wait disabled:opacity-60;
+    @apply inline-flex min-h-12 min-w-[14rem] items-center justify-center rounded-lg bg-bark px-8 text-[0.9375rem] font-bold text-cream transition-colors hover:bg-brown disabled:cursor-wait disabled:opacity-60;
   }
-  .btn-amber {
-    @apply inline-flex min-h-14 min-w-[15rem] items-center justify-center rounded-lg bg-amber px-8 font-bold text-sky-deep shadow-lg shadow-black/20 transition-colors hover:bg-[#ffc929];
+  .btn-primary {
+    @apply inline-flex min-h-14 min-w-[15rem] items-center justify-center rounded-lg bg-bark px-8 font-bold text-cream shadow-lg shadow-bark/25 transition-colors hover:bg-brown;
   }
   .btn-white {
-    @apply inline-flex min-h-14 min-w-[15rem] items-center justify-center rounded-lg bg-white px-8 font-bold text-sky-deep shadow-lg shadow-black/20 transition-colors hover:bg-mist;
+    @apply inline-flex min-h-14 min-w-[15rem] items-center justify-center rounded-lg border-2 border-bark bg-paper px-8 font-bold text-bark transition-colors hover:bg-white;
   }
   .btn-secondary {
     @apply inline-flex min-h-12 items-center justify-center rounded-lg border-2 border-ink bg-white px-6 text-[0.9375rem] font-bold text-ink transition-colors hover:bg-ink hover:text-white;
@@ -107,15 +112,15 @@
 
   /* タグ */
   .tag {
-    @apply inline-flex items-center rounded bg-sky px-2 py-0.5 text-[0.75rem] leading-5 font-bold text-white;
+    @apply inline-flex items-center rounded bg-brown px-2 py-0.5 text-[0.75rem] leading-5 font-bold text-cream;
   }
-  .tag-amber {
-    @apply bg-amber text-sky-deep;
+  .tag-accent {
+    @apply bg-cream text-bark ring-1 ring-tan ring-inset;
   }
 
   /* カード */
   .card {
-    @apply overflow-hidden rounded-lg bg-white shadow-[0_2px_12px_rgb(11_37_69/0.08)];
+    @apply overflow-hidden rounded-lg bg-white shadow-[0_2px_12px_rgb(57_30_11/0.08)];
   }
 
   /* フォーム */
@@ -123,7 +128,7 @@
     @apply grid gap-1.5 text-[0.9375rem] font-bold;
   }
   .input {
-    @apply min-h-12 w-full rounded-md border border-line bg-white px-3 py-2 text-base font-normal text-ink transition-colors placeholder:text-sub/70 hover:border-sub focus:border-sky focus:outline-none focus:ring-3 focus:ring-sky/20;
+    @apply min-h-12 w-full rounded-md border border-line bg-white px-3 py-2 text-base font-normal text-ink transition-colors placeholder:text-sub/70 hover:border-sub focus:border-brown focus:outline-none focus:ring-3 focus:ring-brown/20;
   }
   textarea.input {
     @apply min-h-32 resize-y leading-relaxed;
@@ -146,7 +151,7 @@
   }
   .disclosure > summary::after {
     content: '';
-    @apply size-2.5 shrink-0 rotate-45 border-r-2 border-b-2 border-sky transition-transform;
+    @apply size-2.5 shrink-0 rotate-45 border-r-2 border-b-2 border-brown transition-transform;
   }
   .disclosure[open] > summary::after {
     @apply -rotate-135;
@@ -156,7 +161,7 @@
   }
 
   .caution {
-    @apply rounded-md border-l-4 border-amber bg-amber/15 px-4 py-3 text-[0.9375rem];
+    @apply rounded-md border-l-4 border-caramel bg-cream/60 px-4 py-3 text-[0.9375rem];
   }
 
   /* 本文 */
@@ -167,7 +172,7 @@
     @apply mt-6;
   }
   .prose-murakami h2 {
-    @apply mt-14 border-l-[6px] border-sky bg-mist px-4 py-2.5 text-[1.375rem] leading-snug font-bold;
+    @apply mt-14 border-l-[6px] border-brown bg-paper px-4 py-2.5 text-[1.375rem] leading-snug font-bold;
   }
   .prose-murakami h3 {
     @apply mt-10 border-b-2 border-line pb-2 text-[1.1875rem] leading-snug font-bold;
@@ -176,25 +181,25 @@
     @apply mt-8 font-bold;
   }
   .prose-murakami a {
-    @apply text-sky underline underline-offset-4 hover:decoration-2;
+    @apply text-brown underline underline-offset-4 hover:decoration-2;
   }
   .prose-murakami ul {
-    @apply list-disc pl-6 marker:text-sky;
+    @apply list-disc pl-6 marker:text-brown;
   }
   .prose-murakami ol {
-    @apply list-decimal pl-6 marker:font-bold marker:text-sky;
+    @apply list-decimal pl-6 marker:font-bold marker:text-brown;
   }
   .prose-murakami li + li {
     @apply mt-2;
   }
   .prose-murakami blockquote {
-    @apply rounded-md border-l-4 border-line bg-mist px-5 py-3 text-sub;
+    @apply rounded-md border-l-4 border-line bg-paper px-5 py-3 text-sub;
   }
   .prose-murakami code {
-    @apply rounded bg-mist px-1.5 py-0.5 text-[0.9em];
+    @apply rounded bg-paper px-1.5 py-0.5 text-[0.9em];
   }
   .prose-murakami pre {
-    @apply overflow-x-auto rounded-lg bg-sky-deep p-5 text-sm leading-relaxed text-white;
+    @apply overflow-x-auto rounded-lg bg-bark p-5 text-sm leading-relaxed text-cream;
   }
   .prose-murakami pre code {
     @apply bg-transparent p-0 text-inherit;
@@ -207,7 +212,7 @@
     @apply border border-line px-3 py-2 text-left align-top;
   }
   .prose-murakami th {
-    @apply bg-mist font-bold;
+    @apply bg-paper font-bold;
   }
   .prose-murakami img {
     @apply rounded-lg;
@@ -215,4 +220,9 @@
   .prose-murakami hr {
     @apply my-12 border-line;
   }
+}
+
+/* 英語表示で日本語のみのページを開いたときの案内（layout の JaOnlyNote） */
+main:has([data-ja-only]) .ja-only-note {
+  display: block;
 }

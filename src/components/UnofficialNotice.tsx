@@ -14,21 +14,23 @@ export const UnofficialNotice = ({
   settings,
   lang = 'both',
   compact = false,
+  label = '非公式であることの注記',
 }: {
   settings?: Settings
   lang?: 'ja' | 'en' | 'both'
   compact?: boolean
+  label?: string
 }) => {
   const ja = settings?.unofficialNoticeJa || DEFAULT_NOTICE_JA
   const en = settings?.unofficialNoticeEn || DEFAULT_NOTICE_EN
   return (
     <aside
-      aria-label="非公式であることの注記"
-      className="flex gap-3 rounded-lg border border-line bg-white px-5 py-4 text-sm leading-relaxed text-sub"
+      aria-label={label}
+      className="flex gap-3 rounded-lg border border-tan bg-white px-5 py-4 text-sm leading-relaxed text-sub"
     >
       <span
         aria-hidden
-        className="mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-sky text-[0.6875rem] font-bold text-white"
+        className="mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-brown text-[0.6875rem] font-bold text-cream"
       >
         i
       </span>
@@ -44,7 +46,7 @@ export const UnofficialNotice = ({
           <details className="mt-1">
             <summary
               lang="en"
-              className="inline-flex min-h-9 cursor-pointer items-center text-sky underline underline-offset-4"
+              className="inline-flex min-h-9 cursor-pointer items-center text-brown underline underline-offset-4"
             >
               Notice in English
             </summary>

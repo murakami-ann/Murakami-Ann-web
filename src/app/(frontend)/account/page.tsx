@@ -31,7 +31,7 @@ export default async function AccountPage() {
 
   if (suspendedMember) {
     return (
-      <div className="container-wide py-14">
+      <div className="container-wide py-14" lang="ja" data-ja-only>
         <h1 className="page-title">マイページ</h1>
         <p role="note" className="caution mt-6 max-w-[40em]">
           このアカウントは利用停止中です。ログインと投稿はできません。
@@ -67,16 +67,16 @@ export default async function AccountPage() {
   const metCount = rows.filter(([, now, need]) => now >= need).length
 
   return (
-    <>
+    <div lang="ja" data-ja-only>
     <PageBand>
-      <p className="text-sm text-white/85">マイページ</p>
+      <p className="text-sm font-bold text-brown">マイページ</p>
       <h1 className="page-title mt-1">{member.displayName}</h1>
-      <p className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-[0.9375rem] text-white/90">
-        <span className="tag tag-amber px-3 py-1 text-sm">{TIER_LABELS[member.tier]}会員</span>
+      <p className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-[0.9375rem] text-brown">
+        <span className="tag tag-accent px-3 py-1 text-sm">{TIER_LABELS[member.tier]}会員</span>
         {member.tierChangedAt ? <span className="tabular-nums">{formatDate(member.tierChangedAt)} から</span> : null}
       </p>
     </PageBand>
-    <div className="section section-mist pt-10 sm:pt-14">
+    <div className="section section-paper pt-10 sm:pt-14">
       <div className="mx-auto max-w-[860px] space-y-8 px-5">
         {progress && stage >= 2 ? (
           <section aria-labelledby="promo-h" className="card p-6 sm:p-8">
@@ -85,7 +85,7 @@ export default async function AccountPage() {
                 プラチナ会員への条件
               </h2>
               <p className="text-[0.9375rem] text-sub">
-                <span className="text-lg font-bold text-sky tabular-nums">
+                <span className="text-lg font-bold text-brown tabular-nums">
                   {metCount} / {rows.length}
                 </span>{' '}
                 達成
@@ -119,10 +119,10 @@ export default async function AccountPage() {
                       aria-valuemin={0}
                       aria-valuemax={need}
                       aria-valuenow={Math.min(now, need)}
-                      className="mt-2 h-2.5 overflow-hidden rounded-full bg-mist"
+                      className="mt-2 h-2.5 overflow-hidden rounded-full bg-paper"
                     >
                       <div
-                        className={`h-full rounded-full ${done ? 'bg-ok' : 'bg-linear-to-r from-sky to-sky-light'}`}
+                        className={`h-full rounded-full ${done ? 'bg-ok' : 'bg-linear-to-r from-brown to-tan'}`}
                         style={{ width: `${pct}%` }}
                       />
                     </div>
@@ -277,7 +277,7 @@ export default async function AccountPage() {
         </div>
       </div>
     </div>
-    </>
+    </div>
   )
 }
 
@@ -286,8 +286,8 @@ const StatusPill = ({ status }: { status: string }) => {
     status === 'accepted' || status === 'approved'
       ? 'border-ok bg-ok text-white'
       : status === 'pending'
-        ? 'border-amber bg-amber text-sky-deep'
-        : 'border-line bg-mist text-sub'
+        ? 'border-caramel bg-caramel text-bark'
+        : 'border-line bg-paper text-sub'
   return (
     <span className={`inline-flex h-6 items-center self-start rounded-[3px] border px-2 text-[0.8125rem] font-semibold ${tone}`}>
       {STATUS_LABEL[status] ?? status}

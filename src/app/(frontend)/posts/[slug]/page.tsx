@@ -9,7 +9,10 @@ import { ReadTracker } from '@/components/ReadTracker'
 import { RichText } from '@/components/RichText'
 import { UnofficialNotice } from '@/components/UnofficialNotice'
 import { airacCycle, isStale } from '@/lib/airac'
+import { categoryHref } from '@/lib/categories'
 import { getMembershipStage } from '@/lib/env'
+import { catLang, catName } from '@/lib/i18n'
+import { getDict } from '@/lib/lang'
 import { formatDate, listPosts } from '@/lib/posts'
 import { lexicalToPlain } from '@/lib/richtext'
 import { tierAtLeast } from '@/lib/tiers'
@@ -71,19 +74,22 @@ export default async function PostPage({ params }: Props) {
   const { payload, user, member, suspendedMember } = await getViewer()
   const stage = getMembershipStage()
   const lang = loaded.post.language === 'en' ? 'en' : 'ja'
+  // 画面の文言（パンくず・関連記事）は表示言語、本文まわりは記事の言語に従う
+  const { lang: ui, t: ui18n } = await getDict()
+  const crumbLabel = ui === 'en' ? 'Breadcrumb' : 'パンくず'
   const settings = await payload.findGlobal({ slug: 'siteSettings', depth: 0 })
 
   if (loaded.locked) {
     return (
       <>
         <PageBand lang={lang}>
-          <Breadcrumb items={[{ href: '/', label: 'ホーム' }]} />
+          <Breadcrumb lang={ui} label={crumbLabel} items={[{ href: '/', label: ui18n.home }]} />
           <p className="mt-4">
-            <Badge>会員限定</Badge>
+            <Badge>{ui18n.membersOnly}</Badge>
           </p>
           <h1 className="page-title mt-3 max-w-[30em]">{loaded.post.title}</h1>
         </PageBand>
-        <div className="section section-mist" lang={lang}>
+        <div className="section section-paper" lang={lang}>
           <div className="mx-auto max-w-[760px] px-5">
             <div className="card p-6 text-center sm:p-10" lang="ja">
               {suspendedMember ? (
@@ -93,7 +99,7 @@ export default async function PostPage({ params }: Props) {
                   <p className="text-xl font-bold">この記事は会員（ブロンズ以上）が読めます</p>
                   <p className="mt-2 text-sub">メールアドレスだけで登録できます。登録は無料です。</p>
                   <div className="mt-8 flex flex-wrap justify-center gap-3">
-                    <Link className="btn-amber" href="/account/register">
+                    <Link className="btn-primary" href="/account/register">
                       会員登録
                     </Link>
                     <Link className="btn-white border-2 border-ink shadow-none" href={`/account/login?next=/posts/${slug}`}>
@@ -140,7 +146,7 @@ export default async function PostPage({ params }: Props) {
           overrideAccess: false,
         })
       : null,
-    listPosts(category ? { category: { equals: category.id } } : {}, 6),
+    listPosts({ and: [category ? { category: { equals: category.id } } : {}, { language: { equals: ui } }] }, 6),
   ])
   const related = relatedAll.filter((p) => p.id !== post.id).slice(0, 4)
 
@@ -154,19 +160,25 @@ export default async function PostPage({ params }: Props) {
   return (
     <article lang={lang}>
       <PageBand lang={lang}>
-        <Breadcrumb items={[{ href: '/', label: 'ホーム' }, ...(category ? [{ href: `/categories/${category.slug}`, label: category.name }] : [])]} />
-        <p className="mt-4 flex flex-wrap gap-1.5">
-          {category ? <span className="tag bg-white text-sky-deep">{category.name}</span> : null}
-          {post.visibility === 'members' ? <Badge>会員限定</Badge> : null}
+        <Breadcrumb
+          lang={ui}
+          label={crumbLabel}
+          items={[
+            { href: '/', label: ui18n.home },
+            ...(category ? [{ href: categoryHref(category), label: catName(category, ui), lang: catLang(category, ui) }] : []),
+          ]}
+        />
+        <p className="mt-4 flex flex-wrap gap-1.5" lang={ui}>
+          {post.visibility === 'members' ? <Badge>{ui18n.membersOnly}</Badge> : null}
         </p>
         <h1 className="page-title mt-3 max-w-[30em]">{post.title}</h1>
-        <p className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1 text-[0.9375rem] text-white/90">
+        <p className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1 text-[0.9375rem] text-brown">
           {post.publishedAt ? <time className="tabular-nums">{formatDate(post.publishedAt).replaceAll('-', '.')}</time> : null}
           {author ? <span>{author.penName}</span> : null}
         </p>
       </PageBand>
 
-      <div className="section section-mist pt-10 sm:pt-14">
+      <div className="section section-paper pt-10 sm:pt-14">
         <div className="mx-auto max-w-[860px] px-5">
           <div className="card px-5 py-8 sm:px-12 sm:py-12">
             {heroUrl ? (
@@ -175,21 +187,21 @@ export default async function PostPage({ params }: Props) {
             ) : null}
 
             {/* 出典パネル: 確認日とAIRACを大きく */}
-            <section aria-label={t.sources} className="mb-10 rounded-lg border-2 border-sky/20">
-              <dl className="grid grid-cols-2 divide-x divide-sky/20 bg-sky/5">
+            <section aria-label={t.sources} className="mb-10 rounded-lg border-2 border-brown/20">
+              <dl className="grid grid-cols-2 divide-x divide-brown/20 bg-brown/5">
                 <div className="px-5 py-3">
-                  <dt className="text-[0.8125rem] font-bold text-sky">{t.checked}</dt>
+                  <dt className="text-[0.8125rem] font-bold text-brown">{t.checked}</dt>
                   <dd className="text-xl font-bold tabular-nums">{checked ? formatDate(post.checkedAt) : '—'}</dd>
                 </div>
                 <div className="px-5 py-3">
-                  <dt className="text-[0.8125rem] font-bold text-sky">AIRAC</dt>
+                  <dt className="text-[0.8125rem] font-bold text-brown">AIRAC</dt>
                   <dd className="text-xl font-bold tabular-nums">{airac?.ident ?? '—'}</dd>
                 </div>
               </dl>
-              <div className="border-t-2 border-sky/20 px-5 py-4 text-[0.9375rem]">
-                <p className="text-[0.8125rem] font-bold text-sky">{t.sources}</p>
+              <div className="border-t-2 border-brown/20 px-5 py-4 text-[0.9375rem]">
+                <p className="text-[0.8125rem] font-bold text-brown">{t.sources}</p>
                 {post.sources?.length ? (
-                  <ol className="mt-1 list-decimal space-y-1 pl-5 marker:font-bold marker:text-sky">
+                  <ol className="mt-1 list-decimal space-y-1 pl-5 marker:font-bold marker:text-brown">
                     {post.sources.map((s) => (
                       <li key={s.id}>
                         {s.url ? (
@@ -224,7 +236,7 @@ export default async function PostPage({ params }: Props) {
                 </h2>
                 <ul className="space-y-4">
                   {notes.docs.map((n) => (
-                    <li key={n.id} className="rounded-lg bg-mist px-5 py-4">
+                    <li key={n.id} className="rounded-lg bg-paper px-5 py-4">
                       <p className="leading-relaxed whitespace-pre-wrap">{n.body}</p>
                       {n.sources?.length ? (
                         <ul className="mt-2 space-y-1 text-[0.9375rem]">
@@ -359,16 +371,16 @@ export default async function PostPage({ params }: Props) {
       </div>
 
       {related.length > 0 ? (
-        <section aria-labelledby="related-h" className="section" lang="ja">
+        <section aria-labelledby="related-h" className="section" lang={ui}>
           <div className="container-wide">
             <div className="section-head">
-              <h2 id="related-h">{category ? `${category.name}の記事` : 'ほかの記事'}</h2>
+              <h2 id="related-h">{category ? ui18n.articlesIn(catName(category, ui)) : ui18n.otherPosts}</h2>
             </div>
-            <PostList posts={related} />
+            <PostList posts={related} lang={ui} />
             {category ? (
               <p className="mt-10 text-center">
-                <Link href={`/categories/${category.slug}`} className="btn">
-                  {category.name}の記事一覧
+                <Link href={categoryHref(category)} className="btn">
+                  {ui18n.allIn(catName(category, ui))}
                 </Link>
               </p>
             ) : null}

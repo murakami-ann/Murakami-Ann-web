@@ -10,6 +10,8 @@ export type ListedPost = Pick<Post, 'id' | 'title' | 'slug' | 'excerpt' | 'visib
   heroImage?: Post['heroImage']
   locked: boolean
   categoryName?: string
+  /** 英語表示用のカテゴリ名（空なら categoryName を使う） */
+  categoryNameEn?: string
 }
 
 /**
@@ -32,6 +34,7 @@ export const listPosts = async (where: Where = {}, limit = 30): Promise<ListedPo
     ...p,
     locked: false,
     categoryName: typeof p.category === 'object' ? p.category?.name : undefined,
+    categoryNameEn: typeof p.category === 'object' ? p.category?.nameEn || undefined : undefined,
   }))
 
   if (!member && !staff && getMembershipStage() >= 1) {
@@ -57,6 +60,7 @@ export const listPosts = async (where: Where = {}, limit = 30): Promise<ListedPo
         heroImage: null,
         locked: true,
         categoryName: typeof p.category === 'object' ? p.category?.name : undefined,
+        categoryNameEn: typeof p.category === 'object' ? p.category?.nameEn || undefined : undefined,
       })
     }
     items.sort((a, b) => String(b.publishedAt ?? '').localeCompare(String(a.publishedAt ?? '')))

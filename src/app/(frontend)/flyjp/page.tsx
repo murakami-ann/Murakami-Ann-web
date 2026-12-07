@@ -15,11 +15,11 @@ export default async function FlyjpPage() {
   const { member } = await getViewer()
   const allowed = getMembershipStage() >= 3 && member?.tier === 'diamond'
   return (
-    <>
+    <div lang="ja" data-ja-only>
       <PageBand>
         <h1 className="page-title">FlyJP</h1>
       </PageBand>
-      <div className="section section-mist pt-10 sm:pt-14">
+      <div className="section section-paper pt-10 sm:pt-14">
         <div className="mx-auto max-w-[520px] px-5">
           <div className="card p-6 sm:p-8">
             {!allowed ? (
@@ -44,6 +44,6 @@ export default async function FlyjpPage() {
           </div>
         </div>
       </div>
-    </>
+    </div>
   )
 }

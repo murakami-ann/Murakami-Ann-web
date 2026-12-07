@@ -19,6 +19,7 @@ import { Members } from './collections/Members'
 import { Posts } from './collections/Posts'
 import { Submissions } from './collections/Submissions'
 import { Users } from './collections/Users'
+import { RelatedLinks } from './globals/RelatedLinks'
 import { SiteSettings } from './globals/SiteSettings'
 import { brevoAdapter } from './lib/brevoAdapter'
 import { serverURL, SITE_NAME } from './lib/env'
@@ -66,7 +67,7 @@ export default buildConfig({
     ArticleReads,
     TierEvents,
   ],
-  globals: [SiteSettings],
+  globals: [SiteSettings, RelatedLinks],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },

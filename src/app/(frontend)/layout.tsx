@@ -5,8 +5,11 @@ import Link from 'next/link'
 import React from 'react'
 
 import { AdSenseScript } from '@/components/AdSense'
+import { LangSwitch } from '@/components/LangSwitch'
 import { SiteNav, type NavItem } from '@/components/SiteNav'
+import { getCategoryTree, toNavItems } from '@/lib/categories'
 import { getMembershipStage, serverURL, SITE_NAME } from '@/lib/env'
+import { getDict } from '@/lib/lang'
 import { recordActiveDay } from '@/lib/membership'
 import { TIER_LABELS } from '@/lib/tiers'
 import { getViewer } from '@/lib/viewer'
@@ -30,9 +33,21 @@ export const metadata: Metadata = {
   openGraph: { siteName: SITE_NAME, locale: 'ja_JP', type: 'website' },
 }
 
+const ExternalIcon = () => (
+  <svg aria-hidden viewBox="0 0 12 12" className="inline size-3 align-[-1px] opacity-70">
+    <path d="M5 2H2v8h8V7M7 2h3v3M10 2 5.5 6.5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+)
+
+const FooterHeading = ({ children }: { children: React.ReactNode }) => (
+  <p className="mb-3 text-[0.8125rem] font-bold tracking-wider text-tan">{children}</p>
+)
+const footerLink = 'inline-flex min-h-9 items-center gap-1.5 text-[0.9375rem] text-cream/90 underline-offset-4 hover:text-cream hover:underline'
+
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const viewer = await getViewer()
   const stage = getMembershipStage()
+  const { lang, t } = await getDict()
 
   // 「ログインした日」= ログイン状態でアクセスした日（JST）。失敗してもページ表示は止めない
   if (viewer.member) {
@@ -41,57 +56,61 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     )
   }
 
-  const categories = await viewer.payload.find({
-    collection: 'categories',
-    limit: 20,
-    depth: 0,
-    sort: 'order',
-    overrideAccess: false,
-  })
+  const [{ roots }, relatedLinks] = await Promise.all([
+    getCategoryTree(viewer.payload),
+    viewer.payload.findGlobal({ slug: 'relatedLinks', depth: 0 }).catch(() => null),
+  ])
+  const footerLinks = (relatedLinks?.links ?? []).filter((l) => l.showInFooter)
 
-  const nav: NavItem[] = [
-    ...categories.docs.map((c) => ({
-      href: `/categories/${c.slug}`,
-      label: c.name,
-      lang: c.language === 'en' ? 'en' : undefined,
-    })),
-  ]
+  const nav: NavItem[] = [...toNavItems(roots, lang), { href: '/links', label: t.links }]
   const account: NavItem | null =
     stage >= 1
       ? viewer.member
-        ? { href: '/account', label: 'マイページ', badge: TIER_LABELS[viewer.member.tier] }
-        : { href: '/account/login', label: 'ログイン' }
+        ? { href: '/account', label: t.myPage, badge: TIER_LABELS[viewer.member.tier] }
+        : { href: '/account/login', label: t.login }
       : null
+  const memberLinks: [string, string][] =
+    stage >= 1
+      ? viewer.member
+        ? [['/account', t.myPage]]
+        : [
+            ['/account/login', t.login],
+            ['/account/register', t.register],
+          ]
+      : []
 
   return (
-    <html lang="ja" className={zenKaku.variable}>
+    <html lang={lang} className={zenKaku.variable}>
       <body className="flex min-h-dvh flex-col">
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-white focus:px-4 focus:py-2 focus:font-bold"
         >
-          本文へ移動
+          {t.skip}
         </a>
-        <header className="sticky top-0 z-40 bg-sky-deep/95 text-white shadow-md shadow-black/10 backdrop-blur">
-          <div className="container-wide flex flex-wrap items-center gap-x-6 gap-y-1 py-2 lg:flex-nowrap">
-            <Link href="/" className="inline-flex min-h-12 items-center gap-2.5 text-[1.375rem] font-bold tracking-[0.18em]">
-              <Image src="/brand/mark-white.png" alt="" width={46} height={32} priority className="h-8 w-auto" />
-              {SITE_NAME}
+        <header id="top" className="sticky top-0 z-40 border-b border-tan/70 bg-cream/95 text-bark shadow-sm shadow-bark/10 backdrop-blur">
+          <div className="container-wide relative flex items-center gap-x-4 py-2 xl:gap-x-6">
+            <Link href="/" className="inline-flex min-h-12 shrink-0 items-center gap-2.5 text-[1.375rem] font-bold tracking-[0.18em]">
+              <Image src="/brand/mark-brown.png" alt="" width={46} height={32} priority className="h-8 w-auto" />
+              <span lang="ja">{SITE_NAME}</span>
             </Link>
-            <div className="order-3 w-full min-w-0 lg:order-2 lg:w-auto">
-              <SiteNav items={nav} />
-            </div>
-            <div className="order-2 ml-auto flex items-center gap-2 lg:order-3">
-              <Link href="/about" className="hidden min-h-11 items-center px-2 text-sm text-white/85 hover:text-white sm:inline-flex">
-                運営者情報
+            <SiteNav
+              items={nav}
+              extras={[{ href: '/about', label: t.about }, ...(account ? [account] : [])]}
+              labels={{ nav: t.mainNav, menu: t.menu, close: t.close }}
+            />
+            <div className="ml-auto flex items-center gap-2">
+              <Link href="/about" className="hidden min-h-11 items-center px-2 text-sm font-medium text-brown hover:text-bark hover:underline lg:inline-flex">
+                {t.about}
               </Link>
+              <LangSwitch lang={lang} label={t.langLabel} />
               {account ? (
                 <Link
                   href={account.href}
-                  className="inline-flex min-h-10 items-center gap-2 rounded-md bg-amber px-4 text-sm font-bold text-sky-deep hover:bg-[#ffc929]"
+                  className="hidden min-h-11 items-center gap-2 rounded-md bg-bark px-4 text-sm font-bold text-cream hover:bg-brown lg:inline-flex"
                 >
                   {account.label}
-                  {account.badge ? <span className="text-xs font-semibold">{account.badge}</span> : null}
+                  {account.badge ? <span className="text-xs font-medium text-tan">{account.badge}</span> : null}
                 </Link>
               ) : null}
             </div>
@@ -99,53 +118,136 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         </header>
 
         <main id="main" className="flex-1">
+          {t.jaOnly ? <JaOnlyNote text={t.jaOnly} /> : null}
           {children}
         </main>
 
-        <footer>
-          <div className="border-t border-line bg-white">
-            <div className="container-wide py-14">
-              <p className="text-xl font-bold text-sky">{SITE_NAME}</p>
-              <div className="mt-5 grid gap-8 border-t-2 border-ink pt-6 sm:grid-cols-2">
-                <div>
-                  <p className="font-bold">カテゴリ</p>
-                  <ul className="mt-3 grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2">
-                    {categories.docs.map((c) => (
-                      <li key={c.id} lang={c.language === 'en' ? 'en' : undefined}>
-                        <Link href={`/categories/${c.slug}`} className="inline-flex min-h-9 items-center hover:text-sky hover:underline">
-                          {c.name}
+        <footer className="bg-bark text-cream">
+          <div className="container-wide grid gap-12 py-16 lg:grid-cols-[minmax(0,17rem)_minmax(0,1fr)] lg:gap-16">
+            <div>
+              <Link href="/" className="inline-flex items-center gap-3 text-2xl font-bold tracking-[0.18em]">
+                <Image src="/brand/mark-cream.png" alt="" width={320} height={223} className="h-11 w-auto" />
+                <span lang="ja">{SITE_NAME}</span>
+              </Link>
+              <p className="mt-4 text-[0.9375rem] leading-relaxed text-cream/85">{t.footer.tagline}</p>
+              <div className="mt-6 flex flex-wrap items-center gap-4">
+                <LangSwitch lang={lang} label={t.langLabel} tone="dark" />
+                <a href="#top" className={footerLink}>
+                  <span aria-hidden>↑</span> {t.footer.toTop}
+                </a>
+              </div>
+            </div>
+
+            <div className="grid gap-10 sm:grid-cols-2 xl:grid-cols-4">
+              <div>
+                <FooterHeading>{t.footer.categories}</FooterHeading>
+                <ul className="grid gap-0.5">
+                  {nav
+                    .filter((n) => n.href !== '/links')
+                    .map((n) => (
+                      <li key={n.href}>
+                        <Link href={n.href} lang={n.lang} className={`${footerLink} font-bold`}>
+                          {n.label}
                         </Link>
+                        {n.children?.length ? (
+                          <ul className="mb-1 border-l border-cream/25 pl-3">
+                            {n.children.map((c) => (
+                              <li key={c.href}>
+                                <Link href={c.href} lang={c.lang} className={`${footerLink} min-h-8 text-sm`}>
+                                  {c.label}
+                                </Link>
+                              </li>
+                            ))}
+                          </ul>
+                        ) : null}
                       </li>
                     ))}
-                  </ul>
-                </div>
-                <div>
-                  <p className="font-bold">このサイトについて</p>
-                  <ul className="mt-3 grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2">
-                    {[
-                      ['/about', '運営者情報'],
-                      ['/privacy', 'プライバシーポリシー'],
-                      ['/terms', '利用規約'],
-                    ].map(([href, label]) => (
-                      <li key={href}>
-                        <Link href={href} className="inline-flex min-h-9 items-center hover:text-sky hover:underline">
-                          {label}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+                </ul>
+              </div>
+
+              <div>
+                <FooterHeading>{t.footer.read}</FooterHeading>
+                <ul className="grid gap-0.5">
+                  {[
+                    ['/#latest', t.footer.latest],
+                    ['/links', t.links],
+                    ['/about', t.about],
+                  ].map(([href, label]) => (
+                    <li key={href}>
+                      <Link href={href} className={footerLink}>
+                        {label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+                {memberLinks.length ? (
+                  <>
+                    <div className="mt-8">
+                      <FooterHeading>{t.footer.members}</FooterHeading>
+                    </div>
+                    <ul className="grid gap-0.5">
+                      {memberLinks.map(([href, label]) => (
+                        <li key={href}>
+                          <Link href={href} className={footerLink}>
+                            {label}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                ) : null}
+              </div>
+
+              <div>
+                <FooterHeading>{t.footer.official}</FooterHeading>
+                <ul className="grid gap-0.5">
+                  {footerLinks.map((l) => (
+                    <li key={l.id ?? l.url}>
+                      <a href={l.url} rel="noopener noreferrer" target="_blank" className={footerLink}>
+                        <span>
+                          {lang === 'en' && l.labelEn ? l.labelEn : l.label} <ExternalIcon />
+                        </span>
+                        <span className="sr-only">（{t.external}）</span>
+                      </a>
+                    </li>
+                  ))}
+                  <li>
+                    <Link href="/links" className={`${footerLink} text-tan`}>
+                      {t.footer.allLinks} <span aria-hidden>→</span>
+                    </Link>
+                  </li>
+                </ul>
+              </div>
+
+              <div>
+                <FooterHeading>{t.footer.site}</FooterHeading>
+                <ul className="grid gap-0.5">
+                  {[
+                    ['/about', t.about],
+                    ['/privacy', t.footer.privacy],
+                    ['/terms', t.footer.terms],
+                  ].map(([href, label]) => (
+                    <li key={href}>
+                      <Link href={href} className={footerLink}>
+                        {label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
               </div>
             </div>
           </div>
-          <div className="bg-[#2b3036] text-sm text-white/85">
-            <div className="container-wide py-6">
-              <p>個人が運営する非公式サイトです。VATSIM・VATJPNの公式サイトではありません。</p>
-              <p lang="en">Unofficial. Not for real-world navigation.</p>
+
+          <div className="border-t border-cream/15">
+            <div className="container-wide flex flex-col gap-3 py-6 text-sm text-cream/80 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <p>{t.footer.unofficial}</p>
+                <p>{t.footer.unofficial2}</p>
+              </div>
+              <p className="shrink-0 text-xs" lang="ja">
+                © {SITE_NAME}
+              </p>
             </div>
-          </div>
-          <div className="bg-sky-deep">
-            <p className="container-wide py-4 text-right text-xs text-white/80">© {SITE_NAME}</p>
           </div>
         </footer>
         <AdSenseScript />
@@ -153,3 +255,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     </html>
   )
 }
+
+/** 英語表示のとき、日本語のみのページ（会員・規約類）であることを知らせる。ページ側で data-ja-only を付けた本文の直前に出す */
+const JaOnlyNote = ({ text }: { text: string }) => (
+  <p lang="en" className="ja-only-note hidden border-b border-tan bg-paper px-5 py-2 text-center text-sm text-brown">
+    {text}
+  </p>
+)

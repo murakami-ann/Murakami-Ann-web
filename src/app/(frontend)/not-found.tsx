@@ -1,18 +1,21 @@
 import Link from 'next/link'
 
+import { getDict } from '@/lib/lang'
+
 import { PageBand } from './PageBand'
 
-export default function NotFound() {
+export default async function NotFound() {
+  const { t } = await getDict()
   return (
     <>
       <PageBand>
-        <p className="text-sm font-bold text-amber">404</p>
-        <h1 className="page-title mt-2">ページが見つかりません</h1>
+        <p className="text-sm font-bold text-brown">404</p>
+        <h1 className="page-title mt-2">{t.notFoundTitle}</h1>
       </PageBand>
-      <div className="section section-mist text-center">
-        <p className="text-sub">URLが変わったか、記事が非公開になった可能性があります。</p>
+      <div className="section section-paper text-center">
+        <p className="text-sub">{t.notFoundBody}</p>
         <Link href="/" className="btn mt-8">
-          トップページへ
+          {t.backHome}
         </Link>
       </div>
     </>

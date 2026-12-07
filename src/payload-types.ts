@@ -112,9 +112,11 @@ export interface Config {
   fallbackLocale: null;
   globals: {
     siteSettings: SiteSetting;
+    relatedLinks: RelatedLink;
   };
   globalsSelect: {
     siteSettings: SiteSettingsSelect<false> | SiteSettingsSelect<true>;
+    relatedLinks: RelatedLinksSelect<false> | RelatedLinksSelect<true>;
   };
   locale: null;
   widgets: {
@@ -226,8 +228,17 @@ export interface Category {
    * 「教育」「講座」「訓練」は使わない。
    */
   name: string;
+  /**
+   * 英語表示のときのメニュー名。空なら日本語名を出す。
+   */
+  nameEn?: string | null;
   slug: string;
+  /**
+   * 指定すると、上部メニューで親カテゴリの下に並ぶ。親カテゴリ自身には親を付けない（1段まで）。
+   */
+  parent?: (number | null) | Category;
   description?: string | null;
+  descriptionEn?: string | null;
   language?: ('ja' | 'en') | null;
   order?: number | null;
   updatedAt: string;
@@ -659,8 +670,11 @@ export interface AuthorsSelect<T extends boolean = true> {
  */
 export interface CategoriesSelect<T extends boolean = true> {
   name?: T;
+  nameEn?: T;
   slug?: T;
+  parent?: T;
   description?: T;
+  descriptionEn?: T;
   language?: T;
   order?: T;
   updatedAt?: T;
@@ -946,6 +960,27 @@ export interface SiteSetting {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "relatedLinks".
+ */
+export interface RelatedLink {
+  id: number;
+  links?:
+    | {
+        label: string;
+        labelEn?: string | null;
+        url: string;
+        note?: string | null;
+        noteEn?: string | null;
+        group: 'official' | 'simulator' | 'making' | 'other';
+        showInFooter?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "siteSettings_select".
  */
 export interface SiteSettingsSelect<T extends boolean = true> {
@@ -954,6 +989,27 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   operatorName?: T;
   contactEmail?: T;
   contactNote?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "relatedLinks_select".
+ */
+export interface RelatedLinksSelect<T extends boolean = true> {
+  links?:
+    | T
+    | {
+        label?: T;
+        labelEn?: T;
+        url?: T;
+        note?: T;
+        noteEn?: T;
+        group?: T;
+        showInFooter?: T;
+        id?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

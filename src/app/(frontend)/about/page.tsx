@@ -37,16 +37,16 @@ export default async function AboutPage() {
     ['広告', '本サイトはGoogle AdSenseによる広告を掲載しています。詳しくはプライバシーポリシーをご覧ください。'],
   ]
   return (
-    <>
+    <div lang="ja" data-ja-only>
       <PageBand>
         <h1 className="page-title">運営者情報</h1>
       </PageBand>
-      <div className="section section-mist pt-10 sm:pt-14">
+      <div className="section section-paper pt-10 sm:pt-14">
         <div className="mx-auto max-w-[960px] px-5">
           <dl className="card">
             {rows.map(([k, v]) => (
               <div key={k} className="grid gap-1 border-b border-line px-5 py-5 last:border-b-0 sm:grid-cols-[11rem_1fr] sm:gap-8 sm:px-8">
-                <dt className="font-bold text-sky">{k}</dt>
+                <dt className="font-bold text-brown">{k}</dt>
                 <dd className="leading-relaxed">{v}</dd>
               </div>
             ))}
@@ -59,6 +59,6 @@ export default async function AboutPage() {
           </div>
         </div>
       </div>
-    </>
+    </div>
   )
 }

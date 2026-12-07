@@ -48,7 +48,7 @@ pnpm dev
 | `pnpm test` | 権限テスト・会員制度のテスト（ローカルのPostgreSQLに `murakami_test` を作り直して実行） |
 | `pnpm build` | 本番ビルド |
 | `pnpm lint` / `pnpm typecheck` | 静的チェック |
-| `pnpm seed` | 初期カテゴリ3件と初期記事9本（下書き）を投入 |
+| `pnpm seed` | 初期カテゴリ10件（親子あり）、初期記事9本（下書き）、関連リンクの初期値を投入。廃止したカテゴリの記事は移してから削除 |
 | `pnpm migrate` | マイグレーションを直接接続で実行 |
 | `pnpm migrate:create <名前>` | スキーマ変更後にマイグレーションを作る |
 | `pnpm hash:discord <ID>` | 書き手のDiscordユーザーIDからスタッフ登録用のハッシュを作る |

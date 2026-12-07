@@ -2,10 +2,11 @@ import Link from 'next/link'
 import type { ReactNode } from 'react'
 
 import { SkyArt } from '@/components/SkyArt'
+import { DICTS, type Lang } from '@/lib/i18n'
 import { formatDate, type ListedPost } from '@/lib/posts'
 
 export const Badge = ({ children, tone = 'accent' }: { children: ReactNode; tone?: 'accent' | 'muted' }) => (
-  <span className={`tag ${tone === 'accent' ? 'tag-amber' : ''}`}>{children}</span>
+  <span className={`tag ${tone === 'accent' ? 'tag-accent' : ''}`}>{children}</span>
 )
 
 /** 空の状態。何が起きているかと、次にできることを示す */
@@ -26,12 +27,14 @@ const cardImage = (img: ListedPost['heroImage']) => {
 }
 
 /** 記事カード。画像は見出し画像（card サイズ）。ない記事は空の図柄で代用する */
-const PostCard = ({ p }: { p: ListedPost }) => {
+const PostCard = ({ p, lang }: { p: ListedPost; lang: Lang }) => {
   const img = cardImage(p.heroImage)
+  const cat = lang === 'en' && p.categoryNameEn ? p.categoryNameEn : p.categoryName
+  const catLangAttr = lang === 'en' && !p.categoryNameEn ? 'ja' : undefined
   return (
     <li lang={p.language === 'en' ? 'en' : undefined} className="h-full">
-      <Link href={`/posts/${p.slug}`} className="card group flex h-full flex-col transition-shadow hover:shadow-[0_6px_24px_rgb(11_37_69/0.16)]">
-        <div className="relative aspect-[16/9] overflow-hidden bg-linear-to-br from-sky-deep via-sky to-sky-light">
+      <Link href={`/posts/${p.slug}`} className="card group flex h-full flex-col transition-shadow hover:shadow-[0_6px_24px_rgb(57_30_11/0.16)]">
+        <div className="relative aspect-[16/9] overflow-hidden bg-linear-to-br from-cream to-[#e6cf98]">
           {img ? (
             // R2 の公開URLを直接読むため next/image は使わない
             // eslint-disable-next-line @next/next/no-img-element
@@ -39,20 +42,23 @@ const PostCard = ({ p }: { p: ListedPost }) => {
           ) : (
             <>
               <SkyArt />
-              {p.categoryName ? (
-                <span className="absolute bottom-3 left-4 text-sm font-bold tracking-wide text-white/90">{p.categoryName}</span>
+              {cat ? (
+                <span aria-hidden lang={catLangAttr} className="absolute bottom-3 left-4 text-sm font-bold tracking-wide text-bark">
+                  {cat}
+                </span>
               ) : null}
             </>
           )}
         </div>
         <div className="flex flex-1 flex-col gap-2 p-5">
           <p className="flex flex-wrap gap-1.5">
-            {p.categoryName ? <span className="tag">{p.categoryName}</span> : null}
-            {p.visibility === 'members' ? <Badge>会員限定</Badge> : null}
-            {p.language === 'en' ? <span className="tag bg-sub">English</span> : null}
+            {cat ? <span className="tag" lang={catLangAttr}>{cat}</span> : null}
+            {p.visibility === 'members' ? <Badge>{DICTS[lang].membersOnly}</Badge> : null}
+            {p.language === 'en' && lang === 'ja' ? <span className="tag bg-sub">English</span> : null}
+            {p.language === 'ja' && lang === 'en' ? <span className="tag bg-sub" lang="ja">日本語</span> : null}
           </p>
           <time className="text-[0.8125rem] text-sub tabular-nums">{formatDate(p.publishedAt).replaceAll('-', '.')}</time>
-          <p className="text-[1.0625rem] leading-snug font-bold group-hover:text-sky">{p.title}</p>
+          <p className="text-[1.0625rem] leading-snug font-bold group-hover:text-brown group-hover:underline">{p.title}</p>
           {p.excerpt && !p.locked ? <p className="line-clamp-2 text-sm text-sub">{p.excerpt}</p> : null}
         </div>
       </Link>
@@ -60,13 +66,13 @@ const PostCard = ({ p }: { p: ListedPost }) => {
   )
 }
 
-export const PostList = ({ posts, empty }: { posts: ListedPost[]; empty?: ReactNode }) =>
+export const PostList = ({ posts, empty, lang = 'ja' }: { posts: ListedPost[]; empty?: ReactNode; lang?: Lang }) =>
   posts.length === 0 ? (
-    <EmptyState title="まだ記事がありません">{empty ?? '記事は準備中です。'}</EmptyState>
+    <EmptyState title={DICTS[lang].noPosts}>{empty}</EmptyState>
   ) : (
     <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
       {posts.map((p) => (
-        <PostCard key={p.id} p={p} />
+        <PostCard key={p.id} p={p} lang={lang} />
       ))}
     </ul>
   )
