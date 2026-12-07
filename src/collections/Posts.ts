@@ -1,0 +1,164 @@
+import type { CollectionConfig, Where } from 'payload'
+import { APIError } from 'payload'
+
+import { activeMember, hasRole, isStaff, roles } from '../access'
+
+const publishedPublic: Where = {
+  and: [{ _status: { equals: 'published' } }, { visibility: { equals: 'public' } }],
+}
+
+/**
+ * 記事。作成・編集・公開は書き手だけ（にこゆきは記事の編集・監修・内容決定をしない）。
+ * 会員限定記事は、有効な会員（段階1以上）にだけ本文を返す。
+ */
+export const Posts: CollectionConfig = {
+  slug: 'posts',
+  labels: { singular: '記事', plural: '記事' },
+  admin: {
+    useAsTitle: 'title',
+    defaultColumns: ['title', 'category', 'visibility', 'language', '_status', 'updatedAt'],
+    group: '記事',
+  },
+  versions: {
+    drafts: { autosave: false },
+    maxPerDoc: 20,
+  },
+  defaultSort: '-publishedAt',
+  access: {
+    read: ({ req }) => {
+      if (isStaff(req.user)) return true
+      if (activeMember(req.user)) return { _status: { equals: 'published' } }
+      return publishedPublic
+    },
+    readVersions: ({ req }) => hasRole(req.user, 'writer', 'owner'),
+    create: roles('writer'),
+    update: roles('writer'),
+    delete: roles('writer'),
+  },
+  hooks: {
+    beforeChange: [
+      async ({ data, req, operation }) => {
+        // 書き手の著者プロフィールを既定値にする
+        if (operation === 'create' && !data.author && hasRole(req.user, 'writer')) {
+          const a = (req.user as { author?: number | { id: number } | null }).author
+          data.author = typeof a === 'object' && a ? a.id : a
+        }
+        if (data._status === 'published') {
+          if (!data.author) throw new APIError('公開するには著者（ペンネーム）が必要です。', 400)
+          if (!data.checkedAt) throw new APIError('公開するには確認日が必要です。', 400)
+          if (!data.publishedAt) data.publishedAt = new Date().toISOString()
+        }
+        return data
+      },
+    ],
+  },
+  fields: [
+    { name: 'title', label: 'タイトル', type: 'text', required: true },
+    {
+      type: 'tabs',
+      tabs: [
+        {
+          label: '本文',
+          fields: [
+            { name: 'excerpt', label: '抜粋', type: 'textarea', maxLength: 200 },
+            { name: 'heroImage', label: '見出し画像', type: 'upload', relationTo: 'media' },
+            { name: 'content', label: '本文', type: 'richText', required: true },
+          ],
+        },
+        {
+          label: '出典と確認日',
+          fields: [
+            {
+              name: 'checkedAt',
+              label: '確認日',
+              type: 'date',
+              admin: {
+                date: { pickerAppearance: 'dayOnly', displayFormat: 'yyyy-MM-dd' },
+                description: '公開に必須。記事冒頭の出典パネルにAIRACサイクルとともに表示される。',
+              },
+            },
+            {
+              name: 'sources',
+              label: '出典',
+              type: 'array',
+              labels: { singular: '出典', plural: '出典' },
+              fields: [
+                { name: 'title', label: '資料名', type: 'text', required: true },
+                { name: 'url', label: 'URL', type: 'text' },
+                {
+                  name: 'checkedAt',
+                  label: 'この資料の確認日',
+                  type: 'date',
+                  admin: { date: { pickerAppearance: 'dayOnly', displayFormat: 'yyyy-MM-dd' } },
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+    {
+      name: 'slug',
+      label: 'URL用の名前',
+      type: 'text',
+      required: true,
+      unique: true,
+      index: true,
+      admin: { position: 'sidebar' },
+      validate: (v: unknown) =>
+        typeof v === 'string' && /^[a-z0-9-]+$/.test(v) ? true : '半角英小文字・数字・ハイフンのみ',
+    },
+    {
+      name: 'category',
+      label: 'カテゴリ',
+      type: 'relationship',
+      relationTo: 'categories',
+      required: true,
+      admin: { position: 'sidebar' },
+    },
+    {
+      name: 'language',
+      label: '言語',
+      type: 'select',
+      required: true,
+      defaultValue: 'ja',
+      options: [
+        { label: '日本語', value: 'ja' },
+        { label: 'English', value: 'en' },
+      ],
+      admin: { position: 'sidebar' },
+    },
+    {
+      name: 'visibility',
+      label: '公開範囲',
+      type: 'select',
+      required: true,
+      defaultValue: 'public',
+      options: [
+        { label: '誰でも読める', value: 'public' },
+        { label: '会員限定（ブロンズ以上）', value: 'members' },
+      ],
+      admin: { position: 'sidebar' },
+    },
+    {
+      name: 'author',
+      label: '著者（ペンネーム）',
+      type: 'relationship',
+      relationTo: 'authors',
+      admin: { position: 'sidebar' },
+    },
+    {
+      name: 'publishedAt',
+      label: '公開日',
+      type: 'date',
+      admin: { position: 'sidebar', date: { pickerAppearance: 'dayOnly', displayFormat: 'yyyy-MM-dd' } },
+    },
+    {
+      name: 'imagesReviewed',
+      label: '画像と本文に本人を特定できる情報がないことを確認した',
+      type: 'checkbox',
+      defaultValue: false,
+      admin: { position: 'sidebar' },
+    },
+  ],
+}

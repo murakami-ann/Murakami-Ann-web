@@ -1,0 +1,18 @@
+# Netlify（無料プラン）。Next.js は Netlify の Next.js ランタイム（OpenNext）が自動で使われる。
+[build]
+  command = "pnpm run build:netlify"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
+  # 本番ではスキーマの自動変更をしない。マイグレーションはビルド時に直接接続で実行する
+  PAYLOAD_DISABLE_PUSH = "1"
+
+# 管理画面・API・会員ページはキャッシュしない
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Frame-Options = "SAMEORIGIN"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"

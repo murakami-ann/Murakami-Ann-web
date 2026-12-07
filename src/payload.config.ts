@@ -1,0 +1,133 @@
+import { postgresAdapter } from '@payloadcms/db-postgres'
+import { seoPlugin } from '@payloadcms/plugin-seo'
+import { lexicalEditor } from '@payloadcms/richtext-lexical'
+import { s3Storage } from '@payloadcms/storage-s3'
+import path from 'path'
+import { buildConfig } from 'payload'
+import { ja } from '@payloadcms/translations/languages/ja'
+import sharp from 'sharp'
+import { fileURLToPath } from 'url'
+
+import { ArticleReads, MemberActiveDays, TierEvents } from './collections/Activity'
+import { Authors } from './collections/Authors'
+import { BackgroundNotes } from './collections/BackgroundNotes'
+import { Categories } from './collections/Categories'
+import { Comments } from './collections/Comments'
+import { DiamondApplications } from './collections/DiamondApplications'
+import { Media } from './collections/Media'
+import { Members } from './collections/Members'
+import { Posts } from './collections/Posts'
+import { Submissions } from './collections/Submissions'
+import { Users } from './collections/Users'
+import { SiteSettings } from './globals/SiteSettings'
+import { brevoAdapter } from './lib/brevoAdapter'
+import { serverURL, SITE_NAME } from './lib/env'
+import { flyjpConfigured, flyjpJwks } from './lib/flyjp'
+import { MAX_UPLOAD_BYTES } from './lib/stripImageMetadata'
+
+const filename = fileURLToPath(import.meta.url)
+const dirname = path.dirname(filename)
+
+const r2Enabled = Boolean(process.env.R2_BUCKET && process.env.R2_ACCESS_KEY_ID && process.env.R2_ENDPOINT)
+const r2PublicURL = (process.env.R2_PUBLIC_URL || '').replace(/\/$/, '')
+
+// マイグレーションはプールを通さない直接接続で実行する
+const connectionString =
+  (process.env.PAYLOAD_MIGRATING && process.env.DATABASE_URL_UNPOOLED) || process.env.DATABASE_URL || ''
+
+export default buildConfig({
+  serverURL,
+  admin: {
+    user: Users.slug,
+    meta: { titleSuffix: ` - ${SITE_NAME} 管理` },
+    // Gravatar にスタッフのメールアドレス（のハッシュ）を送らない
+    avatar: 'default',
+    importMap: { baseDir: path.resolve(dirname) },
+    components: {
+      afterLogin: ['@/components/admin/DiscordLoginButton#DiscordLoginButton'],
+    },
+  },
+  i18n: { supportedLanguages: { ja }, fallbackLanguage: 'ja' },
+  // Cookie認証を受け付けるのは自サイトからのリクエストだけ
+  csrf: [serverURL],
+  cors: [serverURL],
+  collections: [
+    Users,
+    Authors,
+    Categories,
+    Posts,
+    Media,
+    Members,
+    Comments,
+    BackgroundNotes,
+    Submissions,
+    DiamondApplications,
+    MemberActiveDays,
+    ArticleReads,
+    TierEvents,
+  ],
+  globals: [SiteSettings],
+  editor: lexicalEditor(),
+  secret: process.env.PAYLOAD_SECRET || '',
+  typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },
+  db: postgresAdapter({
+    pool: { connectionString },
+    migrationDir: path.resolve(dirname, 'migrations'),
+    // 本番ではスキーマの自動変更をしない（マイグレーションで反映する）
+    push: process.env.NODE_ENV !== 'production' && !process.env.PAYLOAD_DISABLE_PUSH,
+  }),
+  // GraphQLは使わないので閉じる（会員限定記事が漏れる経路を減らす）
+  graphQL: { disable: true },
+  upload: { limits: { fileSize: MAX_UPLOAD_BYTES } },
+  email: brevoAdapter({
+    apiKey: process.env.BREVO_API_KEY,
+    fromAddress: process.env.EMAIL_FROM || 'no-reply@example.invalid',
+    fromName: SITE_NAME,
+  }),
+  sharp,
+  endpoints: [
+    {
+      path: '/flyjp/jwks',
+      method: 'get',
+      handler: async () => {
+        if (!flyjpConfigured()) return Response.json({ keys: [] })
+        return Response.json(await flyjpJwks(), { headers: { 'Cache-Control': 'public, max-age=3600' } })
+      },
+    },
+  ],
+  plugins: [
+    seoPlugin({
+      collections: ['posts'],
+      uploadsCollection: 'media',
+      tabbedUI: true,
+      generateTitle: ({ doc }) => (doc?.title ? `${doc.title} | ${SITE_NAME}` : SITE_NAME),
+      generateURL: ({ doc }) => `${serverURL}/posts/${doc?.slug ?? ''}`,
+    }),
+    s3Storage({
+      enabled: r2Enabled,
+      collections: {
+        media: {
+          prefix: 'media',
+          // 公開画像は R2 の独自ドメインから直接配信する
+          ...(r2PublicURL
+            ? {
+                disablePayloadAccessControl: true as const,
+                generateFileURL: ({ filename, prefix }: { filename: string; prefix?: string }) =>
+                  `${r2PublicURL}/${prefix ? `${prefix}/` : ''}${filename}`,
+              }
+            : {}),
+        },
+      },
+      bucket: process.env.R2_BUCKET || '',
+      config: {
+        endpoint: process.env.R2_ENDPOINT,
+        region: 'auto',
+        forcePathStyle: true,
+        credentials: {
+          accessKeyId: process.env.R2_ACCESS_KEY_ID || '',
+          secretAccessKey: process.env.R2_SECRET_ACCESS_KEY || '',
+        },
+      },
+    }),
+  ],
+})
