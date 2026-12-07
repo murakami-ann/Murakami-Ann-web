@@ -11,8 +11,8 @@ Flying Sim Japanのソースコードとデザインを担当してほしい。
 ## サイトの位置付け
 
 - サイト名: 村上庵（サブタイトルなし）
-- 説明文: Unofficial personal notes for flying in Japan / 日本で飛ぶための公開情報メモ（非公式）
-- パイロット向けの個人メモ、公開情報の案内として作る
+- 扱う範囲: VATSIM専門ではなくフライトシム全般。X-Planeのリバリーやプラグインの作り方も扱う
+- フライトシム全般の事業として作る。Google広告で収益化する
 - 非公式であることをトップページ、記事末尾、運営者情報に表示する
 - VATJPN、VATSIMのロゴや、公式サイトに似せた表示を使わない
 - サイト名、カテゴリ名、著者紹介に「教育」「講座」「訓練」「管制官が教える」を使わない
@@ -22,14 +22,16 @@ Flying Sim Japanのソースコードとデザインを担当してほしい。
 ## 技術構成
 
 - CMS: Payload CMS
-- アプリ: Vercel
+- アプリ: Netlify
 - データベース: Neon（PostgreSQL）
 - 画像保存: Cloudflare R2
 - サイトURL: murakami-ann.fly
 - 独自ドメイン: murakami-ann.fly をCloudflareで取得済み。サイト自体、メール送信、R2画像配信に使う
 - メール送信: 最初はBrevo
+- 収益化: Google広告を掲載する方針。AdSense申請は18歳以上が条件のため、保護者のアカウントを使うか、18歳以降に申請する
+- Netlify無料プランで商用公開し、無料枠が足りなくなったらPersonalプランを検討する
 - Payload公式Blankテンプレートから始め、Websiteテンプレートからは必要な部品だけを移植する（2026-12-07 Claudeレビューを受けて方針変更）
-- 画像はVercel BlobではなくR2へ保存する
+- 画像はR2へ保存する
 - 秘密情報はGitへ入れない
 
 ## 役割
