@@ -15,6 +15,7 @@
     "migrate:create": "cross-env NODE_OPTIONS=--no-deprecation payload migrate:create",
     "seed": "cross-env NODE_OPTIONS=--no-deprecation PAYLOAD_DISABLE_PUSH=1 tsx scripts/seed.ts",
     "hash:discord": "tsx scripts/hash-discord-id.ts",
+    "check:deploy": "tsx scripts/check-deploy.ts",
     "start": "cross-env NODE_OPTIONS=--no-deprecation next start",
     "test": "cross-env NODE_OPTIONS=--no-deprecation vitest run --config ./vitest.config.mts",
     "typecheck": "tsc --noEmit"
