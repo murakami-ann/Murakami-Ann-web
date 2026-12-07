@@ -25,8 +25,8 @@ Flying Sim Japanのソースコードとデザインを担当してほしい。
 - アプリ: Vercel
 - データベース: Neon（PostgreSQL）
 - 画像保存: Cloudflare R2
-- 開始時のURL: Vercelの無料URL
-- 独自ドメイン: サイトURLは最初はVercelの無料URLを使う。メール送信とR2画像配信用に、独自ドメイン murakami-ann.fly をCloudflareで取得済み
+- サイトURL: murakami-ann.fly
+- 独自ドメイン: murakami-ann.fly をCloudflareで取得済み。サイト自体、メール送信、R2画像配信に使う
 - メール送信: 最初はBrevo
 - Payload公式Blankテンプレートから始め、Websiteテンプレートからは必要な部品だけを移植する（2026-12-07 Claudeレビューを受けて方針変更）
 - 画像はVercel BlobではなくR2へ保存する
