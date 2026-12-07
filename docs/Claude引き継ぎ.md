@@ -10,7 +10,7 @@ Flying Sim Japanのソースコードとデザインを担当してほしい。
 
 ## サイトの位置付け
 
-- サイト名: Flying Sim Japan
+- サイト名: 村上庵（サブタイトルなし）
 - 説明文: Unofficial personal notes for flying in Japan / 日本で飛ぶための公開情報メモ（非公式）
 - パイロット向けの個人メモ、公開情報の案内として作る
 - 非公式であることをトップページ、記事末尾、運営者情報に表示する
