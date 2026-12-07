@@ -959,20 +959,30 @@ export interface SiteSetting {
   createdAt?: string | null;
 }
 /**
+ * 「リンク一覧」を追加すると、/links に見出し付きの一覧が増えます。並び順はドラッグで変えられます。
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "relatedLinks".
  */
 export interface RelatedLink {
   id: number;
-  links?:
+  lists?:
     | {
-        label: string;
-        labelEn?: string | null;
-        url: string;
-        note?: string | null;
-        noteEn?: string | null;
-        group: 'official' | 'simulator' | 'making' | 'other';
-        showInFooter?: boolean | null;
+        title: string;
+        titleEn?: string | null;
+        description?: string | null;
+        descriptionEn?: string | null;
+        links?:
+          | {
+              label: string;
+              labelEn?: string | null;
+              url: string;
+              note?: string | null;
+              noteEn?: string | null;
+              showInFooter?: boolean | null;
+              id?: string | null;
+            }[]
+          | null;
         id?: string | null;
       }[]
     | null;
@@ -998,16 +1008,24 @@ export interface SiteSettingsSelect<T extends boolean = true> {
  * via the `definition` "relatedLinks_select".
  */
 export interface RelatedLinksSelect<T extends boolean = true> {
-  links?:
+  lists?:
     | T
     | {
-        label?: T;
-        labelEn?: T;
-        url?: T;
-        note?: T;
-        noteEn?: T;
-        group?: T;
-        showInFooter?: T;
+        title?: T;
+        titleEn?: T;
+        description?: T;
+        descriptionEn?: T;
+        links?:
+          | T
+          | {
+              label?: T;
+              labelEn?: T;
+              url?: T;
+              note?: T;
+              noteEn?: T;
+              showInFooter?: T;
+              id?: T;
+            };
         id?: T;
       };
   updatedAt?: T;

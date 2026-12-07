@@ -1,6 +1,5 @@
 import type { Metadata } from 'next'
 
-import { LINK_GROUPS } from '@/globals/RelatedLinks'
 import { getDict } from '@/lib/lang'
 import { getViewer } from '@/lib/viewer'
 
@@ -15,13 +14,12 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t.linksTitle }
 }
 
-/** 関連リンク。運営側が管理画面（関連リンク）で編集する。外部リンクは別タブで開く */
+/** 関連リンク。運営側が管理画面（運営 › 関連リンク）で「リンク一覧」ごとに編集する。外部リンクは別タブで開く */
 export default async function LinksPage() {
   const { payload } = await getViewer()
   const { lang, t } = await getDict()
   const data = await payload.findGlobal({ slug: 'relatedLinks', depth: 0 })
-  const links = data.links ?? []
-  const groups = LINK_GROUPS.map((g) => ({ ...g, items: links.filter((l) => l.group === g.value) })).filter((g) => g.items.length)
+  const groups = (data.lists ?? []).filter((g) => g.links?.length)
 
   return (
     <>
@@ -34,12 +32,19 @@ export default async function LinksPage() {
         <div className="mx-auto grid max-w-[860px] gap-12 px-5">
           {groups.length === 0 ? <EmptyState title={t.linksEmpty} /> : null}
           {groups.map((g) => (
-            <section key={g.value} aria-labelledby={`g-${g.value}`}>
-              <h2 id={`g-${g.value}`} className="mb-4 border-l-[6px] border-brown pl-3 text-xl font-bold">
-                {lang === 'en' ? g.en : g.ja}
+            <section key={g.id ?? g.title} aria-labelledby={`g-${g.id}`}>
+              <h2
+                id={`g-${g.id}`}
+                lang={lang === 'en' && !g.titleEn ? 'ja' : undefined}
+                className="mb-4 border-l-[6px] border-brown pl-3 text-xl font-bold"
+              >
+                {lang === 'en' && g.titleEn ? g.titleEn : g.title}
               </h2>
+              {(lang === 'en' ? g.descriptionEn : g.description) ? (
+                <p className="-mt-1 mb-4 text-[0.9375rem] text-sub">{lang === 'en' ? g.descriptionEn : g.description}</p>
+              ) : null}
               <ul className="grid gap-3">
-                {g.items.map((l) => {
+                {(g.links ?? []).map((l) => {
                   const label = lang === 'en' && l.labelEn ? l.labelEn : l.label
                   const note = lang === 'en' ? l.noteEn : l.note
                   return (

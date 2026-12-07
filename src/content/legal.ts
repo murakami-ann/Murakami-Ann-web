@@ -60,8 +60,8 @@ export const privacyMarkdown = `
 Google AdSenseについて:
 
 - Googleなどの第三者配信事業者は、Cookieを使用して、利用者が本サイトや他のサイトに過去にアクセスした際の情報に基づいて広告を配信します。
-- 利用者は、Googleの広告設定（https://adssettings.google.com/）でパーソナライズ広告を無効にできます。また、https://www.aboutads.info/ で第三者配信事業者のCookieを無効にできます。
-- Googleによる情報の取扱いは、Googleのポリシー（https://policies.google.com/technologies/partner-sites）をご確認ください。
+- 利用者は、Googleの[広告設定](https://adssettings.google.com/)でパーソナライズ広告を無効にできます。また、[aboutads.info](https://www.aboutads.info/)で第三者配信事業者のCookieを無効にできます。
+- Googleによる情報の取扱いは、[Googleのポリシー](https://policies.google.com/technologies/partner-sites)をご確認ください。
 
 各国の個人情報保護制度については、個人情報保護委員会が公表している情報をご確認ください。
 

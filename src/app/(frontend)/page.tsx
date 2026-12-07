@@ -1,7 +1,6 @@
 import Image from 'next/image'
 import Link from 'next/link'
 
-import { SkyArt } from '@/components/SkyArt'
 import { UnofficialNotice } from '@/components/UnofficialNotice'
 import { categoryHref, getCategoryTree } from '@/lib/categories'
 import { SITE_NAME } from '@/lib/env'
@@ -25,11 +24,17 @@ export default async function HomePage() {
 
   return (
     <>
-      {/* メインビジュアル: クリームの地に、ロゴと航路の図柄 */}
+      {/*
+        メインビジュアル: X-Plane のコックピット。ライトモードは昼、ナイトモードは夜の写真。
+        文字の側（左、スマホでは全体）に地色を重ねて、写真の上でも読めるようにする。
+      */}
       <section className="page-band">
-        <SkyArt />
-        <div className="container-wide relative flex min-h-[26rem] flex-col justify-center py-16 sm:min-h-[32rem]">
-          <Image src="/brand/mark-brown.png" alt="" width={320} height={223} priority className="mb-6 h-20 w-auto self-start sm:h-28" />
+        <Image src="/brand/hero-day.webp" alt="" fill priority sizes="100vw" className="object-cover object-[60%_center] dark:hidden" />
+        <Image src="/brand/hero-night.webp" alt="" fill sizes="100vw" className="hidden object-cover object-[60%_center] dark:block" />
+        <div aria-hidden className="hero-veil absolute inset-0" />
+        <div className="container-wide relative flex min-h-[26rem] flex-col justify-center py-16 sm:min-h-[34rem]">
+          <Image src="/brand/mark-brown.png" alt="" width={320} height={223} priority className="mb-6 h-20 w-auto self-start sm:h-28 dark:hidden" />
+          <Image src="/brand/mark-cream.png" alt="" width={320} height={223} className="mb-6 hidden h-20 w-auto self-start sm:h-28 dark:block" />
           <h1 lang="ja" className="text-[3.25rem] leading-none font-bold tracking-[0.12em] text-bark sm:text-[5.5rem]">
             {SITE_NAME}
           </h1>

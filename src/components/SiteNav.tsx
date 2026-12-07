@@ -124,7 +124,7 @@ export const SiteNav = ({
         aria-expanded={open}
         aria-controls="mobile-nav"
         onClick={() => setOpen((v) => !v)}
-        className="inline-flex min-h-11 items-center gap-2 rounded-md border-2 border-bark px-3 text-sm font-bold text-bark lg:hidden"
+        className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-md border-2 border-bark px-2.5 text-sm font-bold text-bark sm:px-3 lg:hidden"
       >
         <svg aria-hidden viewBox="0 0 16 16" className="size-4">
           {open ? (
@@ -133,7 +133,7 @@ export const SiteNav = ({
             <path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
           )}
         </svg>
-        {open ? labels.close : labels.menu}
+        <span className="max-sm:sr-only">{open ? labels.close : labels.menu}</span>
       </button>
 
       <nav

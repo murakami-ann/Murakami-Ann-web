@@ -1,5 +1,6 @@
 import * as migration_20261207_103414_initial from './20261207_103414_initial';
 import * as migration_20261207_114424_categories_parent_related_links from './20261207_114424_categories_parent_related_links';
+import * as migration_20261207_120346_related_link_lists from './20261207_120346_related_link_lists';
 
 export const migrations = [
   {
@@ -10,6 +11,11 @@ export const migrations = [
   {
     up: migration_20261207_114424_categories_parent_related_links.up,
     down: migration_20261207_114424_categories_parent_related_links.down,
-    name: '20261207_114424_categories_parent_related_links'
+    name: '20261207_114424_categories_parent_related_links',
+  },
+  {
+    up: migration_20261207_120346_related_link_lists.up,
+    down: migration_20261207_120346_related_link_lists.down,
+    name: '20261207_120346_related_link_lists'
   },
 ];

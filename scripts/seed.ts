@@ -47,11 +47,21 @@ const CATEGORIES: SeedCategory[] = [
 const RETIRED_CATEGORIES: Record<string, string> = { 'visiting-pilots': 'flying-in-japan' }
 
 /** 関連リンクの初期値（関連リンクが空のときだけ入れる）。公開前に書き手がURLと説明を確認する */
-const LINKS = [
-  { label: 'VATSIM', labelEn: 'VATSIM', url: 'https://vatsim.net/', note: 'VATSIMの公式サイト', noteEn: 'Official VATSIM website', group: 'official' as const, showInFooter: true },
-  { label: 'VATSIM日本支部（VATJPN）', labelEn: 'VATSIM Japan (VATJPN)', url: 'https://vatjpn.org/', note: '日本支部の公式サイト。最新の運用はこちらで確認する', noteEn: 'Official website of the Japan division. Check here for current procedures', group: 'official' as const, showInFooter: true },
-  { label: 'AIS JAPAN', labelEn: 'AIS JAPAN', url: 'https://aisjapan.mlit.go.jp/', note: '国土交通省の航空情報（AIP）。利用者登録が必要', noteEn: 'Aeronautical information (AIP) by MLIT. Registration required', group: 'official' as const, showInFooter: true },
-  { label: 'X-Plane', labelEn: 'X-Plane', url: 'https://www.x-plane.com/', note: 'X-Planeの公式サイト', noteEn: 'Official X-Plane website', group: 'simulator' as const, showInFooter: false },
+const LINK_LISTS = [
+  {
+    title: '公式情報',
+    titleEn: 'Official sources',
+    links: [
+      { label: 'VATSIM', labelEn: 'VATSIM', url: 'https://vatsim.net/', note: 'VATSIMの公式サイト', noteEn: 'Official VATSIM website', showInFooter: true },
+      { label: 'VATSIM日本支部（VATJPN）', labelEn: 'VATSIM Japan (VATJPN)', url: 'https://vatjpn.org/', note: '日本支部の公式サイト。最新の運用はこちらで確認する', noteEn: 'Official website of the Japan division. Check here for current procedures', showInFooter: true },
+      { label: 'SWIM（国土交通省）', labelEn: 'SWIM (MLIT)', url: 'https://top.swim.mlit.go.jp/swim/login', note: 'AIPなどの航空情報を確認する国土交通省のサービス（AIS JAPANの後継）。ログインが必要', noteEn: 'MLIT service for aeronautical information such as the AIP (successor to AIS JAPAN). Login required', showInFooter: true },
+    ],
+  },
+  {
+    title: 'シミュレーター',
+    titleEn: 'Simulators',
+    links: [{ label: 'X-Plane', labelEn: 'X-Plane', url: 'https://www.x-plane.com/', note: 'X-Planeの公式サイト', noteEn: 'Official X-Plane website', showInFooter: false }],
+  },
 ]
 
 const POSTS: Record<string, Outline[]> = {
@@ -148,8 +158,20 @@ const main = async () => {
   }
 
   const links = await payload.findGlobal({ slug: 'relatedLinks', overrideAccess: true })
-  if (!links.links?.length) {
-    await payload.updateGlobal({ slug: 'relatedLinks', data: { links: LINKS }, overrideAccess: true })
+  // 終了したサービス（AIS JAPAN）へのリンクが残っていれば、後継の SWIM に置き換える
+  const swim = LINK_LISTS[0].links.find((l) => l.url.includes('swim.mlit.go.jp'))!
+  const hasAis = links.lists?.some((g) => g.links?.some((l) => l.url.includes('aisjapan.mlit.go.jp')))
+  if (hasAis) {
+    await payload.updateGlobal({
+      slug: 'relatedLinks',
+      data: {
+        lists: links.lists!.map((g) => ({ ...g, links: g.links?.map((l) => (l.url.includes('aisjapan.mlit.go.jp') ? { ...l, ...swim } : l)) })),
+      },
+      overrideAccess: true,
+    })
+    payload.logger.info('関連リンクの AIS JAPAN を SWIM に置き換えました')
+  } else if (!links.lists?.length) {
+    await payload.updateGlobal({ slug: 'relatedLinks', data: { lists: LINK_LISTS }, overrideAccess: true })
     payload.logger.info('関連リンクの初期値を入れました。公開前にURLと説明を確認してください。')
   }
 

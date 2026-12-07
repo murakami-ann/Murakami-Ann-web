@@ -34,7 +34,7 @@ const PostCard = ({ p, lang }: { p: ListedPost; lang: Lang }) => {
   return (
     <li lang={p.language === 'en' ? 'en' : undefined} className="h-full">
       <Link href={`/posts/${p.slug}`} className="card group flex h-full flex-col transition-shadow hover:shadow-[0_6px_24px_rgb(57_30_11/0.16)]">
-        <div className="relative aspect-[16/9] overflow-hidden bg-linear-to-br from-cream to-[#e6cf98]">
+        <div className="relative aspect-[16/9] overflow-hidden bg-linear-to-br from-cream to-cream-deep">
           {img ? (
             // R2 の公開URLを直接読むため next/image は使わない
             // eslint-disable-next-line @next/next/no-img-element

@@ -6,10 +6,12 @@ import React from 'react'
 
 import { AdSenseScript } from '@/components/AdSense'
 import { LangSwitch } from '@/components/LangSwitch'
+import { flattenLinks } from '@/globals/RelatedLinks'
 import { SiteNav, type NavItem } from '@/components/SiteNav'
+import { ThemeToggle } from '@/components/ThemeToggle'
 import { getCategoryTree, toNavItems } from '@/lib/categories'
 import { getMembershipStage, serverURL, SITE_NAME } from '@/lib/env'
-import { getDict } from '@/lib/lang'
+import { getDict, getTheme } from '@/lib/lang'
 import { recordActiveDay } from '@/lib/membership'
 import { TIER_LABELS } from '@/lib/tiers'
 import { getViewer } from '@/lib/viewer'
@@ -48,6 +50,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const viewer = await getViewer()
   const stage = getMembershipStage()
   const { lang, t } = await getDict()
+  const theme = await getTheme()
 
   // 「ログインした日」= ログイン状態でアクセスした日（JST）。失敗してもページ表示は止めない
   if (viewer.member) {
@@ -60,7 +63,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     getCategoryTree(viewer.payload),
     viewer.payload.findGlobal({ slug: 'relatedLinks', depth: 0 }).catch(() => null),
   ])
-  const footerLinks = (relatedLinks?.links ?? []).filter((l) => l.showInFooter)
+  const footerLinks = flattenLinks(relatedLinks?.lists).filter((l) => l.showInFooter)
 
   const nav: NavItem[] = [...toNavItems(roots, lang), { href: '/links', label: t.links }]
   const account: NavItem | null =
@@ -80,7 +83,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       : []
 
   return (
-    <html lang={lang} className={zenKaku.variable}>
+    <html lang={lang} className={zenKaku.variable} data-theme={theme ?? undefined}>
       <body className="flex min-h-dvh flex-col">
         <a
           href="#main"
@@ -91,7 +94,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <header id="top" className="sticky top-0 z-40 border-b border-tan/70 bg-cream/95 text-bark shadow-sm shadow-bark/10 backdrop-blur">
           <div className="container-wide relative flex items-center gap-x-4 py-2 xl:gap-x-6">
             <Link href="/" className="inline-flex min-h-12 shrink-0 items-center gap-2.5 text-[1.375rem] font-bold tracking-[0.18em]">
-              <Image src="/brand/mark-brown.png" alt="" width={46} height={32} priority className="h-8 w-auto" />
+              <Image src="/brand/mark-brown.png" alt="" width={46} height={32} priority className="h-8 w-auto dark:hidden" />
+              <Image src="/brand/mark-cream.png" alt="" width={46} height={32} priority className="hidden h-8 w-auto dark:block" />
               <span lang="ja">{SITE_NAME}</span>
             </Link>
             <SiteNav
@@ -103,6 +107,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               <Link href="/about" className="hidden min-h-11 items-center px-2 text-sm font-medium text-brown hover:text-bark hover:underline lg:inline-flex">
                 {t.about}
               </Link>
+              <ThemeToggle theme={theme} labels={{ toNight: t.toNight, toLight: t.toLight }} />
               <LangSwitch lang={lang} label={t.langLabel} />
               {account ? (
                 <Link
@@ -122,7 +127,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           {children}
         </main>
 
-        <footer className="bg-bark text-cream">
+        <footer className="site-footer bg-bark text-cream">
           <div className="container-wide grid gap-12 py-16 lg:grid-cols-[minmax(0,17rem)_minmax(0,1fr)] lg:gap-16">
             <div>
               <Link href="/" className="inline-flex items-center gap-3 text-2xl font-bold tracking-[0.18em]">
@@ -244,8 +249,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 <p>{t.footer.unofficial}</p>
                 <p>{t.footer.unofficial2}</p>
               </div>
+              {/* 管理画面への入口。見た目は著作権表示のまま（目立たせないだけで、守りは管理画面のログインが担う） */}
               <p className="shrink-0 text-xs" lang="ja">
-                © {SITE_NAME}
+                {/* 管理画面は別のレイアウトなので、Link ではなく通常の遷移にする */}
+                {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+                <a href="/admin" rel="nofollow" className="cursor-text no-underline">
+                  © {SITE_NAME}
+                </a>
               </p>
             </div>
           </div>

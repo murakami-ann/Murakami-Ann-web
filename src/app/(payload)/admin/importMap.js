@@ -26,6 +26,8 @@ import { MetaTitleComponent as MetaTitleComponent_a8a977ebc872c5d5ea7ee689724c08
 import { MetaDescriptionComponent as MetaDescriptionComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
 import { MetaImageComponent as MetaImageComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
 import { PreviewComponent as PreviewComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
+import { LinkRowLabel as LinkRowLabel_602181e9d445b98d48bce238807017cb } from '@/components/admin/RowLabels'
+import { LinkListRowLabel as LinkListRowLabel_602181e9d445b98d48bce238807017cb } from '@/components/admin/RowLabels'
 import { DiscordLoginButton as DiscordLoginButton_5385fe49c7502c555a3e850688b5d86a } from '@/components/admin/DiscordLoginButton'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 import { S3ClientUploadHandler as S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24 } from '@payloadcms/storage-s3/client'
@@ -60,6 +62,8 @@ export const importMap = {
   "@payloadcms/plugin-seo/client#MetaDescriptionComponent": MetaDescriptionComponent_a8a977ebc872c5d5ea7ee689724c0860,
   "@payloadcms/plugin-seo/client#MetaImageComponent": MetaImageComponent_a8a977ebc872c5d5ea7ee689724c0860,
   "@payloadcms/plugin-seo/client#PreviewComponent": PreviewComponent_a8a977ebc872c5d5ea7ee689724c0860,
+  "@/components/admin/RowLabels#LinkRowLabel": LinkRowLabel_602181e9d445b98d48bce238807017cb,
+  "@/components/admin/RowLabels#LinkListRowLabel": LinkListRowLabel_602181e9d445b98d48bce238807017cb,
   "@/components/admin/DiscordLoginButton#DiscordLoginButton": DiscordLoginButton_5385fe49c7502c555a3e850688b5d86a,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1,
   "@payloadcms/storage-s3/client#S3ClientUploadHandler": S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24

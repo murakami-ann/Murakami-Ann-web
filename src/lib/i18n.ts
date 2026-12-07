@@ -11,6 +11,12 @@ export const LANGS = ['ja', 'en'] as const
 export type Lang = (typeof LANGS)[number]
 export const LANG_COOKIE = 'lang'
 
+/** 表示モード（ライト／ナイト）。cookie `theme`。未選択なら OS の設定に従う */
+export const THEMES = ['light', 'dark'] as const
+export type Theme = (typeof THEMES)[number]
+export const THEME_COOKIE = 'theme'
+export const isTheme = (v: unknown): v is Theme => v === 'light' || v === 'dark'
+
 export const isLang = (v: unknown): v is Lang => v === 'ja' || v === 'en'
 
 type Named = { name: string; nameEn?: string | null; description?: string | null; descriptionEn?: string | null }
@@ -34,6 +40,8 @@ const ja = {
   mainNav: 'サイト内',
   links: '関連リンク',
   langLabel: '表示言語',
+  toNight: 'ナイトモードにする',
+  toLight: 'ライトモードにする',
   intro:
     'フライトシミュレーターについての個人の記録です。日本で飛ぶための公開情報のメモ、VATSIMの案内、実際の航空の解説、X-Planeのリバリーやプラグインの作り方を扱います。',
   readLatest: '新しい記事を読む',
@@ -92,6 +100,8 @@ const en: Dict = {
   mainNav: 'Site',
   links: 'Links',
   langLabel: 'Language',
+  toNight: 'Switch to night mode',
+  toLight: 'Switch to light mode',
   intro:
     'Personal notes on flight simulation: public information for flying in Japan, guides to VATSIM, notes on real-world aviation, and how to make liveries and plugins for X-Plane.',
   readLatest: 'Read the latest',

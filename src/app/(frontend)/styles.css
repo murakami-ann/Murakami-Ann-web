@@ -18,8 +18,24 @@
  */
 @import 'tailwindcss';
 
+/*
+ * ナイトモード: cookie で選んだとき（html[data-theme=dark]）と、未選択で OS がダークのとき。
+ * 色は変数ごと入れ替えるので、bg-cream / text-bark などのクラスはそのまま夜の色になる。
+ */
+@custom-variant dark {
+  &:where([data-theme='dark'], [data-theme='dark'] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme='light']), :root:not([data-theme='light']) *) {
+      @slot;
+    }
+  }
+}
+
 @theme {
   --color-cream: #f1e3bf;
+  --color-cream-deep: #ead6a6;
   --color-paper: #faf4e4;
   --color-bark: #391e0b;
   --color-brown: #6b4426;
@@ -33,13 +49,67 @@
   --font-sans: var(--font-zen-kaku), 'Noto Sans JP', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', 'Meiryo', system-ui, sans-serif;
 }
 
+/*
+ * ナイトモードの色（コックピットの夜間照明に合わせ、こげ茶の地に琥珀色の文字）
+ *   cream  #2a1c12  ヘッダー・帯     paper #1b120c 段の背景    white #2e2017 カード
+ *   bark   #f1e3bf  強い文字・主ボタン  brown #e8bf7a リンク・タグ  ink #f3e9d6 本文  sub #cdbb9f 補足
+ */
 @layer base {
+  :root[data-theme='dark'] {
+    --color-cream: #2a1c12;
+    --color-cream-deep: #1f150d;
+    --color-paper: #1b120c;
+    --color-white: #2e2017;
+    --color-bark: #f1e3bf;
+    --color-brown: #e8bf7a;
+    --color-tan: #6d5238;
+    --color-caramel: #f0a640;
+    --color-ink: #f3e9d6;
+    --color-sub: #cdbb9f;
+    --color-line: #4a3626;
+    --color-ok: #6fcf97;
+    --color-err: #ff8a7a;
+    color-scheme: dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) {
+      --color-cream: #2a1c12;
+      --color-cream-deep: #1f150d;
+      --color-paper: #1b120c;
+      --color-white: #2e2017;
+      --color-bark: #f1e3bf;
+      --color-brown: #e8bf7a;
+      --color-tan: #6d5238;
+      --color-caramel: #f0a640;
+      --color-ink: #f3e9d6;
+      --color-sub: #cdbb9f;
+      --color-line: #4a3626;
+      --color-ok: #6fcf97;
+      --color-err: #ff8a7a;
+      color-scheme: dark;
+    }
+  }
+  /* フッターは昼夜とも暗い面。夜は地より一段暗くし、文字はクリームのまま */
+  .site-footer {
+    --color-bark: #391e0b;
+    --color-cream: #f1e3bf;
+    --color-tan: #d9c08a;
+  }
+  :root[data-theme='dark'] .site-footer {
+    --color-bark: #120b06;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) .site-footer {
+      --color-bark: #120b06;
+    }
+  }
+
   html {
     -webkit-text-size-adjust: 100%;
     scroll-padding-top: 6rem;
   }
   body {
-    @apply bg-white font-sans text-ink antialiased;
+    @apply bg-white font-sans text-ink antialiased dark:bg-paper;
     line-height: 1.8;
   }
   :focus-visible {
@@ -79,8 +149,23 @@
   /* クリームの帯（メインビジュアルと下層ページの見出し） */
   .page-band {
     @apply relative overflow-hidden bg-cream text-bark;
-    background-image: radial-gradient(120% 90% at 85% 10%, #f8eed4 0%, transparent 60%),
-      linear-gradient(180deg, #f1e3bf 0%, #ead6a6 100%);
+    background-image: radial-gradient(120% 90% at 85% 10%, color-mix(in oklab, var(--color-cream), white 35%) 0%, transparent 60%),
+      linear-gradient(180deg, var(--color-cream) 0%, var(--color-cream-deep) 100%);
+  }
+  /* トップの写真に重ねる地色。広い画面は左（文字側）を濃く、狭い画面は全体を均一に */
+  .hero-veil {
+    background: color-mix(in oklab, var(--color-cream) 88%, transparent);
+  }
+  @media (min-width: 64rem) {
+    .hero-veil {
+      background: linear-gradient(
+        90deg,
+        color-mix(in oklab, var(--color-cream) 94%, transparent) 0%,
+        color-mix(in oklab, var(--color-cream) 86%, transparent) 42%,
+        color-mix(in oklab, var(--color-cream) 35%, transparent) 70%,
+        color-mix(in oklab, var(--color-cream) 10%, transparent) 100%
+      );
+    }
   }
   .page-title {
     @apply text-[1.875rem] leading-snug font-bold tracking-wide text-balance sm:text-[2.5rem];
