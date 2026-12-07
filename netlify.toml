@@ -1,0 +1,11 @@
+# Netlify（無料プラン）。Next.js は Netlify の Next.js ランタイム（OpenNext）が自動で使われる。
+[build]
+  command = "pnpm run build:netlify"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
+  # 本番ではスキーマの自動変更をしない。マイグレーションはビルド時に直接接続で実行する
+  PAYLOAD_DISABLE_PUSH = "1"
+
+# セキュリティヘッダーは next.config.ts で付ける（二重に付けないよう、ここには書かない）

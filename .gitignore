@@ -8,17 +8,23 @@ node_modules/
 out/
 build/
 
-# Vercel
-.vercel
+# Netlify
+.netlify/
 
 # environment variables
 .env
 .env.*
 !.env.example
 
+# Payload のローカル保存（R2未設定の開発時）
+/media
+
 # TypeScript
 *.tsbuildinfo
 next-env.d.ts
+
+# testing
+/coverage
 
 # logs
 npm-debug.log*

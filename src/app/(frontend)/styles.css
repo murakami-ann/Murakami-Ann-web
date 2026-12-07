@@ -1,0 +1,381 @@
+/*
+ * 村上庵 — クリーム色版（2026-12-07）
+ *
+ * 色はロゴから取る。ロゴの地色（クリーム）を面に、線の色（こげ茶）を文字とボタンに使う。
+ * 構成: 全幅のメインビジュアル → 中央見出し＋説明 → 写真付きカードの一覧 → 枠で囲んだカテゴリ → サイトマップ付きフッター
+ *       セクションごとに白と薄いクリームを交互に塗り分ける。
+ * 文字: Zen Kaku Gothic New（400 / 500 / 700）
+ * 色:
+ *   cream    #f1e3bf  ロゴの地色。ヘッダー・メインビジュアル・帯
+ *   paper    #faf4e4  薄いクリームの段の背景
+ *   bark     #391e0b  ロゴの線の色。見出し帯の文字、主ボタン、フッター
+ *   brown    #6b4426  リンク・タグ（白の上で 8:1、クリームの上で 6.6:1）
+ *   tan      #d9c08a  飾りの線、クリーム上の区切り
+ *   caramel  #a0612a  現在地の下線・フォーカス枠（白・クリームの上で 3:1 以上）
+ *   ink      #2b2118  本文（茶みのある黒）
+ *   sub      #6a5d50  補足（白・paper・cream の上で 4.5:1 以上）
+ * VATSIM・VATJPN と見間違えないよう、ロゴや肩書きは置かず、非公式注記をメインビジュアル直下に置く。
+ */
+@import 'tailwindcss';
+
+/*
+ * ナイトモード: cookie で選んだとき（html[data-theme=dark]）と、未選択で OS がダークのとき。
+ * 色は変数ごと入れ替えるので、bg-cream / text-bark などのクラスはそのまま夜の色になる。
+ */
+@custom-variant dark {
+  &:where([data-theme='dark'], [data-theme='dark'] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme='light']), :root:not([data-theme='light']) *) {
+      @slot;
+    }
+  }
+}
+
+@theme {
+  --color-cream: #f1e3bf;
+  --color-cream-deep: #ead6a6;
+  --color-paper: #faf4e4;
+  --color-bark: #391e0b;
+  --color-brown: #6b4426;
+  --color-tan: #d9c08a;
+  --color-caramel: #a0612a;
+  --color-ink: #2b2118;
+  --color-sub: #6a5d50;
+  --color-line: #e4d7bc;
+  --color-ok: #1f6b45;
+  --color-err: #a8281c;
+  --font-sans: var(--font-zen-kaku), 'Noto Sans JP', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', 'Meiryo', system-ui, sans-serif;
+}
+
+/*
+ * ナイトモードの色（コックピットの夜間照明に合わせ、こげ茶の地に琥珀色の文字）
+ *   cream  #2a1c12  ヘッダー・帯     paper #1b120c 段の背景    white #2e2017 カード
+ *   bark   #f1e3bf  強い文字・主ボタン  brown #e8bf7a リンク・タグ  ink #f3e9d6 本文  sub #cdbb9f 補足
+ */
+@layer base {
+  :root[data-theme='dark'] {
+    --color-cream: #2a1c12;
+    --color-cream-deep: #1f150d;
+    --color-paper: #1b120c;
+    --color-white: #2e2017;
+    --color-bark: #f1e3bf;
+    --color-brown: #e8bf7a;
+    --color-tan: #6d5238;
+    --color-caramel: #f0a640;
+    --color-ink: #f3e9d6;
+    --color-sub: #cdbb9f;
+    --color-line: #4a3626;
+    --color-ok: #6fcf97;
+    --color-err: #ff8a7a;
+    color-scheme: dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) {
+      --color-cream: #2a1c12;
+      --color-cream-deep: #1f150d;
+      --color-paper: #1b120c;
+      --color-white: #2e2017;
+      --color-bark: #f1e3bf;
+      --color-brown: #e8bf7a;
+      --color-tan: #6d5238;
+      --color-caramel: #f0a640;
+      --color-ink: #f3e9d6;
+      --color-sub: #cdbb9f;
+      --color-line: #4a3626;
+      --color-ok: #6fcf97;
+      --color-err: #ff8a7a;
+      color-scheme: dark;
+    }
+  }
+  /* フッターは昼夜とも暗い面。夜は地より一段暗くし、文字はクリームのまま */
+  .site-footer {
+    --color-bark: #391e0b;
+    --color-cream: #f1e3bf;
+    --color-tan: #d9c08a;
+  }
+  :root[data-theme='dark'] .site-footer {
+    --color-bark: #120b06;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) .site-footer {
+      --color-bark: #120b06;
+    }
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 6rem;
+  }
+  body {
+    @apply bg-white font-sans text-ink antialiased dark:bg-paper;
+    line-height: 1.8;
+  }
+  :focus-visible {
+    @apply outline-3 outline-offset-2 outline-caramel;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      transition: none !important;
+      animation: none !important;
+    }
+  }
+}
+
+@layer components {
+  .container-wide {
+    @apply mx-auto w-full max-w-[1200px] px-5 sm:px-8;
+  }
+  .section {
+    @apply py-16 sm:py-24;
+  }
+  .section-paper {
+    @apply bg-paper;
+  }
+  /* 中央の大見出し＋青い一行説明 */
+  .section-head {
+    @apply mb-10 text-center sm:mb-14;
+  }
+  .section-head h2 {
+    @apply text-[1.75rem] leading-snug font-bold tracking-wide sm:text-[2.25rem];
+  }
+  .section-head p {
+    @apply mt-3 font-semibold text-brown;
+  }
+
+  /* クリームの帯（メインビジュアルと下層ページの見出し） */
+  .page-band {
+    @apply relative overflow-hidden bg-cream text-bark;
+    background-image: radial-gradient(120% 90% at 85% 10%, color-mix(in oklab, var(--color-cream), white 35%) 0%, transparent 60%),
+      linear-gradient(180deg, var(--color-cream) 0%, var(--color-cream-deep) 100%);
+  }
+  /* トップの写真に重ねる地色。広い画面は左（文字側）を濃く、狭い画面は全体を均一に */
+  .hero-veil {
+    background: color-mix(in oklab, var(--color-cream) 88%, transparent);
+  }
+  @media (min-width: 64rem) {
+    .hero-veil {
+      background: linear-gradient(
+        90deg,
+        color-mix(in oklab, var(--color-cream) 94%, transparent) 0%,
+        color-mix(in oklab, var(--color-cream) 86%, transparent) 42%,
+        color-mix(in oklab, var(--color-cream) 35%, transparent) 70%,
+        color-mix(in oklab, var(--color-cream) 10%, transparent) 100%
+      );
+    }
+  }
+  .page-title {
+    @apply text-[1.875rem] leading-snug font-bold tracking-wide text-balance sm:text-[2.5rem];
+  }
+
+  .link {
+    @apply text-brown underline decoration-1 underline-offset-4 hover:decoration-2;
+  }
+
+  /* ボタン */
+  .btn {
+    @apply inline-flex min-h-12 min-w-[14rem] items-center justify-center rounded-lg bg-bark px-8 text-[0.9375rem] font-bold text-cream transition-colors hover:bg-brown disabled:cursor-wait disabled:opacity-60;
+  }
+  .btn-primary {
+    @apply inline-flex min-h-14 min-w-[15rem] items-center justify-center rounded-lg bg-bark px-8 font-bold text-cream shadow-lg shadow-bark/25 transition-colors hover:bg-brown;
+  }
+  .btn-white {
+    @apply inline-flex min-h-14 min-w-[15rem] items-center justify-center rounded-lg border-2 border-bark bg-paper px-8 font-bold text-bark transition-colors hover:bg-white;
+  }
+  .btn-secondary {
+    @apply inline-flex min-h-12 items-center justify-center rounded-lg border-2 border-ink bg-white px-6 text-[0.9375rem] font-bold text-ink transition-colors hover:bg-ink hover:text-white;
+  }
+  .btn-danger {
+    @apply inline-flex min-h-12 items-center justify-center rounded-lg bg-err px-6 text-[0.9375rem] font-bold text-white disabled:opacity-60;
+  }
+  .btn-small {
+    @apply min-h-9 min-w-0 px-4 text-sm;
+  }
+
+  /* タグ */
+  .tag {
+    @apply inline-flex items-center rounded bg-brown px-2 py-0.5 text-[0.75rem] leading-5 font-bold text-cream;
+  }
+  .tag-accent {
+    @apply bg-cream text-bark ring-1 ring-tan ring-inset;
+  }
+
+  /* カード */
+  .card {
+    @apply overflow-hidden rounded-lg bg-white shadow-[0_2px_12px_rgb(57_30_11/0.08)];
+  }
+
+  /* フォーム */
+  .field {
+    @apply grid gap-1.5 text-[0.9375rem] font-bold;
+  }
+  .input {
+    @apply min-h-12 w-full rounded-md border border-line bg-white px-3 py-2 text-base font-normal text-ink transition-colors placeholder:text-sub/70 hover:border-sub focus:border-brown focus:outline-none focus:ring-3 focus:ring-brown/20;
+  }
+  textarea.input {
+    @apply min-h-32 resize-y leading-relaxed;
+  }
+  .hint {
+    @apply text-sm font-normal text-sub;
+  }
+
+  .disclosure {
+    @apply rounded-lg border border-line bg-white;
+  }
+  .disclosure + .disclosure {
+    @apply mt-3;
+  }
+  .disclosure > summary {
+    @apply flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-5 font-bold;
+  }
+  .disclosure > summary::-webkit-details-marker {
+    display: none;
+  }
+  .disclosure > summary::after {
+    content: '';
+    @apply size-2.5 shrink-0 rotate-45 border-r-2 border-b-2 border-brown transition-transform;
+  }
+  .disclosure[open] > summary::after {
+    @apply -rotate-135;
+  }
+  .disclosure > div {
+    @apply border-t border-line px-5 py-5;
+  }
+
+  .caution {
+    @apply rounded-md border-l-4 border-caramel bg-cream/60 px-4 py-3 text-[0.9375rem];
+  }
+
+  /* 本文 */
+  .prose-murakami {
+    @apply text-[1.0625rem] leading-[1.95];
+  }
+  .prose-murakami > * + * {
+    @apply mt-6;
+  }
+  .prose-murakami h2 {
+    @apply mt-14 border-l-[6px] border-brown bg-paper px-4 py-2.5 text-[1.375rem] leading-snug font-bold;
+  }
+  .prose-murakami h3 {
+    @apply mt-10 border-b-2 border-line pb-2 text-[1.1875rem] leading-snug font-bold;
+  }
+  .prose-murakami h4 {
+    @apply mt-8 font-bold;
+  }
+  .prose-murakami a {
+    @apply text-brown underline underline-offset-4 hover:decoration-2;
+  }
+  .prose-murakami ul {
+    @apply list-disc pl-6 marker:text-brown;
+  }
+  .prose-murakami ol {
+    @apply list-decimal pl-6 marker:font-bold marker:text-brown;
+  }
+  .prose-murakami li + li {
+    @apply mt-2;
+  }
+  .prose-murakami blockquote {
+    @apply rounded-md border-l-4 border-line bg-paper px-5 py-3 text-sub;
+  }
+  .prose-murakami code {
+    @apply rounded bg-paper px-1.5 py-0.5 text-[0.9em];
+  }
+  .prose-murakami pre {
+    @apply overflow-x-auto rounded-lg bg-bark p-5 text-sm leading-relaxed text-cream;
+  }
+  .prose-murakami pre code {
+    @apply bg-transparent p-0 text-inherit;
+  }
+  .prose-murakami table {
+    @apply w-full border-collapse text-[0.9375rem];
+  }
+  .prose-murakami th,
+  .prose-murakami td {
+    @apply border border-line px-3 py-2 text-left align-top;
+  }
+  .prose-murakami th {
+    @apply bg-paper font-bold;
+  }
+  .prose-murakami img {
+    @apply rounded-lg;
+  }
+  .prose-murakami hr {
+    @apply my-12 border-line;
+  }
+}
+
+/* 英語表示で日本語のみのページを開いたときの案内（layout の JaOnlyNote） */
+main:has([data-ja-only]) .ja-only-note {
+  display: block;
+}
+
+/* ---- 動き（OS で「視差効果を減らす」が有効なときは、上の base 層の指定ですべて止まる） ---- */
+
+/* ヘッダーのカテゴリパネル: 少し下がりながら現れる */
+@keyframes nav-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+}
+.nav-pop:not([hidden]) {
+  transform-origin: top left;
+  animation: nav-pop 0.18s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+/* スマホのメニュー: 上から滑り込む */
+@keyframes nav-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+.nav-drop:not([hidden]) {
+  animation: nav-drop 0.22s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* トップ: 見出しまわりを順に浮かび上がらせる（--d で遅らせる） */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+.rise {
+  animation: rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: var(--d, 0s);
+}
+/* トップ: 写真をゆっくり寄せる（機内でゆっくり揺れているくらいの動き） */
+@keyframes hero-drift {
+  from {
+    transform: scale(1.02) translate3d(0, 0, 0);
+  }
+  to {
+    transform: scale(1.09) translate3d(-1.5%, -1%, 0);
+  }
+}
+.hero-drift {
+  animation: hero-drift 28s ease-in-out infinite alternate;
+  will-change: transform;
+}
+/* トップ: ロゴがわずかに上下する */
+@keyframes float {
+  50% {
+    transform: translateY(-5px);
+  }
+}
+.float {
+  animation:
+    rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both,
+    float 6s ease-in-out 1s infinite;
+}
+/* 画面に入ったときにふわっと出す。対応ブラウザだけ（未対応ならそのまま表示） */
+@supports (animation-timeline: view()) {
+  .reveal {
+    animation: rise linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 35%;
+  }
+}
