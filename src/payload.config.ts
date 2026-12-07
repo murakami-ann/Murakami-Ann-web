@@ -74,7 +74,10 @@ export default buildConfig({
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },
   db: postgresAdapter({
-    pool: { connectionString },
+    // Neon: アプリは pooled（-pooler、PgBouncer）の DATABASE_URL、マイグレーションは直接接続の DATABASE_URL_UNPOOLED。
+    // Netlify の関数は1つのインスタンスが同時に1リクエストしか処理しないので、プールは小さくてよい。
+    // 接続の待ち時間は、Neon が休止から起きる時間（数百ミリ秒〜数秒）を見込んで長めにする。
+    pool: { connectionString, max: 5, idleTimeoutMillis: 10_000, connectionTimeoutMillis: 15_000 },
     migrationDir: path.resolve(dirname, 'migrations'),
     // 本番ではスキーマの自動変更をしない（マイグレーションで反映する）
     push: process.env.NODE_ENV !== 'production' && !process.env.PAYLOAD_DISABLE_PUSH,
