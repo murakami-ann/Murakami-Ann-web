@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache'
 
 import type { ActionState } from '@/components/ActionForm'
+import { SYSTEM_CONTEXT } from '@/lib/membership'
 import { getViewer } from '@/lib/viewer'
 
 /**
@@ -112,6 +113,24 @@ export async function updateDisplayName(_: ActionState, form: FormData): Promise
   return run(
     () => payload.update({ collection: 'members', id: user.id, data: { displayName }, user, overrideAccess: false }),
     '表示名を変更しました。',
+    '/account',
+  )
+}
+
+/** Discord連携を解除する（ハッシュと確認日時を消す）。解除するとコメントできなくなる */
+export async function unlinkDiscord(_: ActionState): Promise<ActionState> {
+  const { payload, member } = await getViewer()
+  if (!member) return { ok: false, message: 'ログインが必要です。' }
+  return run(
+    () =>
+      payload.update({
+        collection: 'members',
+        id: member.id,
+        data: { discordIdHash: null, discordVerifiedAt: null },
+        overrideAccess: true,
+        context: SYSTEM_CONTEXT,
+      }),
+    'Discordの連携を解除しました。',
     '/account',
   )
 }

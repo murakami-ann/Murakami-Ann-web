@@ -81,6 +81,7 @@ export interface Config {
     memberActiveDays: MemberActiveDay;
     articleReads: ArticleRead;
     tierEvents: TierEvent;
+    announcements: Announcement;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -101,6 +102,7 @@ export interface Config {
     memberActiveDays: MemberActiveDaysSelect<false> | MemberActiveDaysSelect<true>;
     articleReads: ArticleReadsSelect<false> | ArticleReadsSelect<true>;
     tierEvents: TierEventsSelect<false> | TierEventsSelect<true>;
+    announcements: AnnouncementsSelect<false> | AnnouncementsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -362,6 +364,11 @@ export interface Member {
   autoPromotionHold?: boolean | null;
   tierChangedAt?: string | null;
   lastActiveDay?: string | null;
+  discordIdHash?: string | null;
+  /**
+   * コメント機能の条件。確認から30日で期限切れになり、本人が確認し直す。
+   */
+  discordVerifiedAt?: string | null;
   agreedTermsAt?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -499,6 +506,27 @@ export interface TierEvent {
   createdAt: string;
 }
 /**
+ * 公開にしたものが、トップページに新しい順で3件まで表示されます。
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "announcements".
+ */
+export interface Announcement {
+  id: number;
+  title: string;
+  titleEn?: string | null;
+  body?: string | null;
+  bodyEn?: string | null;
+  /**
+   * 例: /posts/about-this-blog または https://… 。入れると見出しがリンクになります。
+   */
+  link?: string | null;
+  date: string;
+  status: 'draft' | 'published';
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
@@ -573,6 +601,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'tierEvents';
         value: number | TierEvent;
+      } | null)
+    | ({
+        relationTo: 'announcements';
+        value: number | Announcement;
       } | null);
   globalSlug?: string | null;
   user:
@@ -771,6 +803,8 @@ export interface MembersSelect<T extends boolean = true> {
   autoPromotionHold?: T;
   tierChangedAt?: T;
   lastActiveDay?: T;
+  discordIdHash?: T;
+  discordVerifiedAt?: T;
   agreedTermsAt?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -900,6 +934,21 @@ export interface TierEventsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "announcements_select".
+ */
+export interface AnnouncementsSelect<T extends boolean = true> {
+  title?: T;
+  titleEn?: T;
+  body?: T;
+  bodyEn?: T;
+  link?: T;
+  date?: T;
+  status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv_select".
  */
 export interface PayloadKvSelect<T extends boolean = true> {
@@ -951,7 +1000,7 @@ export interface SiteSetting {
    */
   operatorName: string;
   /**
-   * 既存の個人アドレスではなく、サイト専用のアドレスを使う。
+   * お問い合わせフォームの送信先。サイト上には表示しない。既存の個人アドレスではなく、サイト専用のアドレスを使う。
    */
   contactEmail?: string | null;
   contactNote?: string | null;

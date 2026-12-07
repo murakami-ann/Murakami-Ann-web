@@ -7,6 +7,7 @@ import { getMembershipStage } from '../lib/env'
 import { flyjpConfigured, signFlyjpToken } from '../lib/flyjp'
 import { recordRead } from '../lib/membership'
 import { verifyTurnstile } from '../lib/turnstile'
+import { memberDiscordEndpoints } from './memberDiscord'
 
 const json = (body: unknown, status = 200, headers?: HeadersInit) =>
   Response.json(body, { status, headers: { 'Cache-Control': 'no-store', ...headers } })
@@ -117,4 +118,4 @@ const flyjpToken: Endpoint = {
   },
 }
 
-export const memberEndpoints: Endpoint[] = [register, withdraw, read, flyjpToken]
+export const memberEndpoints: Endpoint[] = [register, withdraw, read, flyjpToken, ...memberDiscordEndpoints]

@@ -311,3 +311,71 @@
 main:has([data-ja-only]) .ja-only-note {
   display: block;
 }
+
+/* ---- 動き（OS で「視差効果を減らす」が有効なときは、上の base 層の指定ですべて止まる） ---- */
+
+/* ヘッダーのカテゴリパネル: 少し下がりながら現れる */
+@keyframes nav-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+}
+.nav-pop:not([hidden]) {
+  transform-origin: top left;
+  animation: nav-pop 0.18s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+/* スマホのメニュー: 上から滑り込む */
+@keyframes nav-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+.nav-drop:not([hidden]) {
+  animation: nav-drop 0.22s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* トップ: 見出しまわりを順に浮かび上がらせる（--d で遅らせる） */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+.rise {
+  animation: rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: var(--d, 0s);
+}
+/* トップ: 写真をゆっくり寄せる（機内でゆっくり揺れているくらいの動き） */
+@keyframes hero-drift {
+  from {
+    transform: scale(1.02) translate3d(0, 0, 0);
+  }
+  to {
+    transform: scale(1.09) translate3d(-1.5%, -1%, 0);
+  }
+}
+.hero-drift {
+  animation: hero-drift 28s ease-in-out infinite alternate;
+  will-change: transform;
+}
+/* トップ: ロゴがわずかに上下する */
+@keyframes float {
+  50% {
+    transform: translateY(-5px);
+  }
+}
+.float {
+  animation:
+    rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both,
+    float 6s ease-in-out 1s infinite;
+}
+/* 画面に入ったときにふわっと出す。対応ブラウザだけ（未対応ならそのまま表示） */
+@supports (animation-timeline: view()) {
+  .reveal {
+    animation: rise linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 35%;
+  }
+}

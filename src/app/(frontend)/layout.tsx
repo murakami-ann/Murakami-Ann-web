@@ -100,13 +100,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             </Link>
             <SiteNav
               items={nav}
-              extras={[{ href: '/about', label: t.about }, ...(account ? [account] : [])]}
+              extras={account ? [account] : []}
               labels={{ nav: t.mainNav, menu: t.menu, close: t.close }}
             />
             <div className="ml-auto flex items-center gap-2">
-              <Link href="/about" className="hidden min-h-11 items-center px-2 text-sm font-medium text-brown hover:text-bark hover:underline lg:inline-flex">
-                {t.about}
-              </Link>
               <ThemeToggle theme={theme} labels={{ toNight: t.toNight, toLight: t.toLight }} />
               <LangSwitch lang={lang} label={t.langLabel} />
               {account ? (
@@ -176,7 +173,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                   {[
                     ['/#latest', t.footer.latest],
                     ['/links', t.links],
-                    ['/about', t.about],
                   ].map(([href, label]) => (
                     <li key={href}>
                       <Link href={href} className={footerLink}>
@@ -228,7 +224,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 <FooterHeading>{t.footer.site}</FooterHeading>
                 <ul className="grid gap-0.5">
                   {[
-                    ['/about', t.about],
                     ['/privacy', t.footer.privacy],
                     ['/terms', t.footer.terms],
                   ].map(([href, label]) => (
@@ -244,20 +239,36 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           </div>
 
           <div className="border-t border-cream/15">
-            <div className="container-wide flex flex-col gap-3 py-6 text-sm text-cream/80 sm:flex-row sm:items-end sm:justify-between">
+            <div className="container-wide flex flex-col gap-4 py-6 text-sm text-cream/80 md:flex-row md:items-end md:justify-between">
               <div>
                 <p>{t.footer.unofficial}</p>
                 <p>{t.footer.unofficial2}</p>
               </div>
-              {/* 管理画面への入口。見た目は著作権表示のまま（目立たせないだけで、守りは管理画面のログインが担う） */}
-              <p className="shrink-0 text-xs" lang="ja">
-                {/* 管理画面は別のレイアウトなので、Link ではなく通常の遷移にする */}
-                {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-                <a href="/admin" rel="nofollow" className="cursor-text no-underline">
-                  © {SITE_NAME}
-                </a>
-              </p>
+              <ul className="flex shrink-0 flex-wrap gap-x-5">
+                {[
+                  ['/about', t.about],
+                  ['/contact', t.contact],
+                ].map(([href, label]) => (
+                  <li key={href}>
+                    <Link href={href} className={`${footerLink} text-sm`}>
+                      {label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
             </div>
+          </div>
+          <div className="border-t border-cream/10 bg-black/15">
+            <p lang="en" className="container-wide py-4 text-center text-xs tracking-wide text-cream/70">
+              <span className="font-bold text-tan">FOR SIMULATOR ONLY.</span>{' '}
+              {/* 管理画面への入口。見た目は著作権表示のまま（目立たせないだけで、守りは管理画面のログインが担う） */}
+              {/* 管理画面は別のレイアウトなので、Link ではなく通常の遷移にする */}
+              {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+              <a href="/admin" rel="nofollow" className="cursor-text no-underline">
+                Copyright © 2026 <span lang="ja">{SITE_NAME}</span>
+              </a>{' '}
+              <span aria-hidden className="mx-1 text-cream/40">|</span> All Rights Reserved.
+            </p>
           </div>
         </footer>
         <AdSenseScript />

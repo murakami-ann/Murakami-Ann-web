@@ -242,6 +242,22 @@ export const Members: CollectionConfig = {
       access: { create: () => false, update: () => false },
     },
     {
+      // DiscordユーザーIDの秘密鍵付きハッシュ（会員連携用。スタッフのログイン用とは別の値）
+      name: 'discordIdHash',
+      type: 'text',
+      unique: true,
+      index: true,
+      admin: { hidden: true },
+      access: { read: staffOnly('owner'), create: () => false, update: () => false },
+    },
+    {
+      name: 'discordVerifiedAt',
+      label: 'Discordサーバー参加の確認日時',
+      type: 'date',
+      admin: { readOnly: true, description: 'コメント機能の条件。確認から30日で期限切れになり、本人が確認し直す。' },
+      access: { read: selfOrRoles(...MODERATION_ROLES), create: () => false, update: () => false },
+    },
+    {
       name: 'agreedTermsAt',
       label: '利用規約・プライバシーポリシーへの同意日時',
       type: 'date',

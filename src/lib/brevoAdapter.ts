@@ -33,6 +33,7 @@ export const brevoAdapter =
         body: JSON.stringify({
           sender: message.from ? toAddr(message.from as Address) : { email: fromAddress, name: fromName },
           to: toList(message.to),
+          ...(message.replyTo ? { replyTo: toList(message.replyTo)[0] } : {}),
           subject: message.subject,
           htmlContent: message.html,
           textContent: typeof message.text === 'string' ? message.text : undefined,

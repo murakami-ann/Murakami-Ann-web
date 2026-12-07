@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 
 import { ActionForm } from '@/components/ActionForm'
+import { DiscordLink } from '@/components/DiscordLink'
 import { SUBMISSION_TYPES } from '@/collections/Submissions'
 import { getMembershipStage } from '@/lib/env'
 import { getPromotionProgress } from '@/lib/membership'
@@ -24,7 +25,8 @@ const STATUS_LABEL: Record<string, string> = {
   rejected: '却下',
 }
 
-export default async function AccountPage() {
+export default async function AccountPage({ searchParams }: { searchParams: Promise<{ discord?: string }> }) {
+  const { discord: discordResult } = await searchParams
   requireMembershipOpen()
   const { payload, user, member, suspendedMember } = await getViewer()
   const stage = getMembershipStage()
@@ -216,6 +218,15 @@ export default async function AccountPage() {
                   {a.reviewReason ? `（${a.reviewReason}）` : ''}
                 </p>
               ))}
+          </section>
+        ) : null}
+
+        {stage >= 3 && tierAtLeast(member.tier, 'platinum') ? (
+          <section aria-labelledby="discord-h" className="card p-6 sm:p-8">
+            <h2 id="discord-h" className="mb-3 text-xl font-bold">
+              コメントのためのDiscord連携
+            </h2>
+            <DiscordLink member={member} next="/account" result={discordResult} showUnlink />
           </section>
         ) : null}
 

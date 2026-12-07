@@ -2,6 +2,7 @@ import type { AccessResult, CollectionConfig, FieldAccess } from 'payload'
 import { APIError } from 'payload'
 
 import { activeMember, hasRole, memberWithTier, MODERATION_ROLES } from '../access'
+import { commentGate } from '../lib/commentGate'
 
 const staffOrOwnMember: FieldAccess = ({ req, doc }) => {
   if (hasRole(req.user, ...MODERATION_ROLES)) return true
@@ -11,7 +12,7 @@ const staffOrOwnMember: FieldAccess = ({ req, doc }) => {
 }
 
 /**
- * コメント。ダイヤモンド会員だけが投稿でき、即時公開する。
+ * コメント。プラチナ以上の会員で、Discordを連携して指定のサーバーに入っていることを確認できた人だけが投稿でき、即時公開する。
  * 本人は自分のコメントを削除できる。管理者・モデレーターは規約違反のコメントを非表示・削除できる。
  * 退会した会員のコメントは残し、「退会した会員」と表示する。
  */
@@ -21,7 +22,7 @@ export const Comments: CollectionConfig = {
   admin: { useAsTitle: 'body', defaultColumns: ['body', 'post', 'status', 'createdAt'], group: '会員' },
   defaultSort: 'createdAt',
   access: {
-    create: ({ req }) => Boolean(memberWithTier(req.user, 'diamond', 3)),
+    create: ({ req }) => Boolean(memberWithTier(req.user, 'platinum', 3)),
     read: ({ req }): AccessResult => {
       if (hasRole(req.user, 'owner', 'admin', 'moderator', 'writer')) return true
       const m = activeMember(req.user)
@@ -40,6 +41,12 @@ export const Comments: CollectionConfig = {
     beforeChange: [
       async ({ data, req, operation }) => {
         if (operation !== 'create' || req.user?.collection !== 'members') return data
+        // Discord連携の確認は JWT ではなく DB の最新の値で判定する
+        const me = await req.payload.findByID({ collection: 'members', id: req.user.id, overrideAccess: true, depth: 0, req })
+        const gate = commentGate(me)
+        if (gate === 'discord') throw new APIError('コメントするには、マイページでDiscordを連携してください。', 403)
+        if (gate === 'expired') throw new APIError('Discordサーバーの参加確認の期限が切れています。もう一度確認してください。', 403)
+        if (gate !== 'ok') throw new APIError('この操作をする権限がありません。', 403)
         // 投稿者・状態はサーバー側で決める
         data.member = req.user.id
         data.status = 'visible'

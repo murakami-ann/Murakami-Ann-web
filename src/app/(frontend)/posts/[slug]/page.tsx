@@ -4,11 +4,13 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
 import { ActionForm } from '@/components/ActionForm'
+import { DiscordLink } from '@/components/DiscordLink'
 import { AdSlot } from '@/components/AdSense'
 import { ReadTracker } from '@/components/ReadTracker'
 import { RichText } from '@/components/RichText'
 import { UnofficialNotice } from '@/components/UnofficialNotice'
 import { airacCycle, isStale } from '@/lib/airac'
+import { commentGate } from '@/lib/commentGate'
 import { categoryHref } from '@/lib/categories'
 import { getMembershipStage } from '@/lib/env'
 import { catLang, catName } from '@/lib/i18n'
@@ -25,7 +27,7 @@ import { deleteComment, postComment, submitBackgroundNote, submitReport } from '
 
 export const dynamic = 'force-dynamic'
 
-type Props = { params: Promise<{ slug: string }> }
+type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ discord?: string }> }
 
 /** 閲覧権限を確認して記事を取得する。読めない会員限定記事はタイトルだけ返す */
 const loadPost = async (slug: string) => {
@@ -66,8 +68,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 }
 
-export default async function PostPage({ params }: Props) {
+export default async function PostPage({ params, searchParams }: Props) {
   const { slug } = await params
+  const { discord: discordResult } = await searchParams
   const loaded = await loadPost(slug)
   if (!loaded) notFound()
 
@@ -350,7 +353,7 @@ export default async function PostPage({ params }: Props) {
                   )
                 })}
               </ul>
-              {member?.tier === 'diamond' ? (
+              {commentGate(member) === 'ok' ? (
                 <div className="mt-6">
                   <ActionForm action={postComment} submitLabel="コメントする">
                     <input type="hidden" name="postId" value={post.id} />
@@ -362,8 +365,14 @@ export default async function PostPage({ params }: Props) {
                     </label>
                   </ActionForm>
                 </div>
+              ) : member && tierAtLeast(member.tier, 'platinum') ? (
+                <div className="mt-6">
+                  <DiscordLink member={member} next={path} result={discordResult} />
+                </div>
               ) : (
-                <p className="mt-4 text-[0.9375rem] text-sub">コメントできるのはダイヤモンド会員だけです。個別の相談には応じていません。</p>
+                <p className="mt-4 text-[0.9375rem] text-sub">
+                  コメントできるのは、Discordを連携して指定のサーバーに参加しているプラチナ以上の会員だけです。個別の相談には応じていません。
+                </p>
               )}
             </section>
           ) : null}

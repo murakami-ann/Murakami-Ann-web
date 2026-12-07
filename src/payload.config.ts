@@ -8,6 +8,7 @@ import { ja } from '@payloadcms/translations/languages/ja'
 import sharp from 'sharp'
 import { fileURLToPath } from 'url'
 
+import { Announcements } from './collections/Announcements'
 import { ArticleReads, MemberActiveDays, TierEvents } from './collections/Activity'
 import { Authors } from './collections/Authors'
 import { BackgroundNotes } from './collections/BackgroundNotes'
@@ -66,6 +67,7 @@ export default buildConfig({
     MemberActiveDays,
     ArticleReads,
     TierEvents,
+    Announcements,
   ],
   globals: [SiteSettings, RelatedLinks],
   editor: lexicalEditor(),

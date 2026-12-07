@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useEffect, useId, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useRef, useState } from 'react'
 
 export type NavItem = { href: string; label: string; lang?: string; badge?: string; children?: NavItem[] }
 
@@ -16,13 +16,21 @@ const Chevron = ({ open }: { open: boolean }) => (
   </svg>
 )
 
-/** 広い画面の項目。子カテゴリがあるものは、押すと下に開く（Esc・外側のクリックで閉じる） */
-const DesktopItem = ({ item, pathname }: { item: NavItem; pathname: string }) => {
-  // 開いたときのパスを覚えておき、ページが変わったら自動で閉じた扱いにする
-  const [openAt, setOpenAt] = useState<string | null>(null)
-  const open = openAt === pathname
-  const setOpen = (v: boolean | ((prev: boolean) => boolean)) =>
-    setOpenAt((prev) => ((typeof v === 'function' ? v(prev === pathname) : v) ? pathname : null))
+/**
+ * 広い画面の項目。子カテゴリがあるものは、押すと下に開く（Esc・外側のクリックで閉じる）。
+ * 開いているパネルは SiteNav 全体で1つだけ（別の項目を開くと前のパネルは閉じる）。
+ */
+const DesktopItem = ({
+  item,
+  pathname,
+  open,
+  setOpen,
+}: {
+  item: NavItem
+  pathname: string
+  open: boolean
+  setOpen: (v: boolean) => void
+}) => {
   const ref = useRef<HTMLLIElement>(null)
   const panelId = useId()
   const active = groupActive(pathname, item)
@@ -30,11 +38,11 @@ const DesktopItem = ({ item, pathname }: { item: NavItem; pathname: string }) =>
   useEffect(() => {
     if (!open) return
     const onDown = (e: PointerEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) setOpenAt(null)
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false)
     }
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        setOpenAt(null)
+        setOpen(false)
         ref.current?.querySelector<HTMLButtonElement>('button')?.focus()
       }
     }
@@ -44,7 +52,7 @@ const DesktopItem = ({ item, pathname }: { item: NavItem; pathname: string }) =>
       document.removeEventListener('pointerdown', onDown)
       document.removeEventListener('keydown', onKey)
     }
-  }, [open])
+  }, [open, setOpen])
   const base = `relative inline-flex min-h-11 items-center gap-1.5 px-3 text-[0.9375rem] font-bold text-bark transition-colors hover:text-brown after:absolute after:inset-x-3 after:bottom-1 after:h-[3px] after:rounded-full ${
     active ? 'after:bg-caramel' : 'after:bg-transparent'
   }`
@@ -60,14 +68,14 @@ const DesktopItem = ({ item, pathname }: { item: NavItem; pathname: string }) =>
   }
   return (
     <li ref={ref} className="relative">
-      <button type="button" aria-expanded={open} aria-controls={panelId} onClick={() => setOpen((v) => !v)} lang={item.lang} className={base}>
+      <button type="button" aria-expanded={open} aria-controls={panelId} onClick={() => setOpen(!open)} lang={item.lang} className={base}>
         {item.label}
         <Chevron open={open} />
       </button>
       <div
         id={panelId}
         hidden={!open}
-        className="absolute top-full left-0 z-50 mt-2 w-64 rounded-lg border border-tan bg-paper p-2 shadow-xl shadow-bark/15"
+        className="nav-pop absolute top-full left-0 z-50 mt-2 w-64 rounded-lg border border-tan bg-paper p-2 shadow-xl shadow-bark/15"
       >
         <ul>
           {[{ ...item, children: undefined }, ...item.children].map((c, i) => (
@@ -105,16 +113,23 @@ export const SiteNav = ({
   labels: { nav: string; menu: string; close: string }
 }) => {
   const pathname = usePathname()
-  const [openAt, setOpenAt] = useState<string | null>(null)
-  const open = openAt === pathname
-  const setOpen = (fn: (prev: boolean) => boolean) => setOpenAt(fn(open) ? pathname : null)
+  // 開いているもの（'mobile' かデスクトップ項目の href）と、開いたときのパス。ページが変わったら閉じた扱いにする
+  const [openState, setOpenState] = useState<{ key: string; path: string } | null>(null)
+  const openKey = openState?.path === pathname ? openState.key : null
+  const open = openKey === 'mobile'
+  const setOpen = (fn: (prev: boolean) => boolean) => setOpenState(fn(open) ? { key: 'mobile', path: pathname } : null)
+  const setItemOpen = useCallback(
+    (key: string) => (v: boolean) =>
+      setOpenState((prev) => (v ? { key, path: pathname } : prev?.key === key ? null : prev)),
+    [pathname],
+  )
 
   return (
     <>
       <nav aria-label={labels.nav} className="hidden lg:block">
         <ul className="flex items-center gap-0.5 xl:gap-1">
           {items.map((item) => (
-            <DesktopItem key={item.href} item={item} pathname={pathname} />
+            <DesktopItem key={item.href} item={item} pathname={pathname} open={openKey === item.href} setOpen={setItemOpen(item.href)} />
           ))}
         </ul>
       </nav>
@@ -140,7 +155,7 @@ export const SiteNav = ({
         id="mobile-nav"
         aria-label={labels.nav}
         hidden={!open}
-        className="absolute inset-x-0 top-full max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-tan bg-paper shadow-xl shadow-bark/15 lg:hidden"
+        className="nav-drop absolute inset-x-0 top-full max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-tan bg-paper shadow-xl shadow-bark/15 lg:hidden"
       >
         <ul className="container-wide grid gap-0.5 py-4">
           {items.map((item) => (

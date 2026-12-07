@@ -319,10 +319,34 @@ describe('背景情報', () => {
 })
 
 describe('コメント', () => {
-  it('ダイヤモンド以外はコメントできない', async () => {
-    for (const u of [undefined, bronze, platinum]) {
+  it('ゲストとブロンズはコメントできない', async () => {
+    for (const u of [undefined, bronze]) {
       await denied(() => payload.create({ collection: 'comments', data: { post: publicPost.id, body: 'x' }, ...as(u) }))
     }
+  })
+
+  it('Discordサーバーへの参加を確認済みのプラチナ会員はコメントできる', async () => {
+    const c = await payload.create({ collection: 'comments', data: { post: publicPost.id, body: 'p' }, ...as(platinum) })
+    expect(c.status).toBe('visible')
+  })
+
+  it('Discord未連携、または確認から30日を過ぎたプラチナ・ダイヤモンド会員はコメントできない', async () => {
+    const old = new Date(Date.now() - 31 * 86_400_000).toISOString()
+    for (const u of [
+      await createMember(payload, 'platinum', 'active', null),
+      await createMember(payload, 'diamond', 'active', null),
+      await createMember(payload, 'platinum', 'active', old),
+    ]) {
+      await denied(() => payload.create({ collection: 'comments', data: { post: publicPost.id, body: 'x' }, ...as(u) }))
+    }
+  })
+
+  it('会員は自分でDiscord連携の情報を書き換えられない', async () => {
+    const m = await createMember(payload, 'platinum', 'active', null)
+    await payload.update({ collection: 'members', id: m.id, data: { discordVerifiedAt: new Date().toISOString(), discordIdHash: 'x' }, ...as(m) })
+    const after = await payload.findByID({ collection: 'members', id: m.id, overrideAccess: true, depth: 0 })
+    expect(after.discordVerifiedAt ?? null).toBeNull()
+    expect(after.discordIdHash ?? null).toBeNull()
   })
 
   it('ダイヤモンドのコメントは即時公開される', async () => {

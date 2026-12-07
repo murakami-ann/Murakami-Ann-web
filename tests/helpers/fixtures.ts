@@ -57,6 +57,8 @@ export const createMember = async (
   payload: Payload,
   tier: 'bronze' | 'platinum' | 'diamond',
   status: 'active' | 'suspended' = 'active',
+  /** コメントの条件（Discordサーバー参加の確認日時）。既定は確認済み */
+  discordVerifiedAt: string | null = new Date().toISOString(),
 ) => {
   const doc = await payload.create({
     collection: 'members',
@@ -66,6 +68,7 @@ export const createMember = async (
       displayName: `会員${uniq().slice(-4)}`,
       tier,
       status,
+      discordVerifiedAt,
       _verified: true,
     } as never,
     overrideAccess: true,

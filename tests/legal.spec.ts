@@ -15,7 +15,8 @@ describe('規約類のリンク', () => {
     it(`${name}: リンク先が半角のURLだけで、後ろの文章を巻き込まない`, () => {
       const html = marked.parse(md, { async: false }) as string
       const hrefs = [...html.matchAll(/href="([^"]*)"/g)].map((m) => m[1])
-      for (const href of hrefs) expect(href).toMatch(/^https:\/\/[\x21-\x7e]+$/)
+      // 外部は https のURL、サイト内は「/」で始まるパス
+      for (const href of hrefs) expect(href).toMatch(/^(https:\/\/|\/(?!\/))[\x21-\x7e]+$/)
       const texts = [...html.matchAll(/<a [^>]*>([^<]*)<\/a>/g)].map((m) => m[1])
       for (const t of texts) expect(t).not.toMatch(/[。、）]/)
     })

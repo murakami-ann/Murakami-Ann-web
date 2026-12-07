@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import type React from 'react'
 
 import { UnofficialNotice } from '@/components/UnofficialNotice'
@@ -15,22 +16,13 @@ export default async function AboutPage() {
   const rows: [string, React.ReactNode][] = [
     ['サイト名', SITE_NAME],
     ['管理者', s.operatorName],
-    [
-      '扱う内容',
-      'フライトシミュレーター全般についての個人の記録（公開情報をもとにした日本で飛ぶためのメモ、海外のパイロット向けの案内、X-Planeのリバリー・プラグインの作り方など）',
-    ],
-    ['扱わない内容', '管制官訓練、試験対策、OJT指導、内部資料、非公開の運用、配布条件が確認できないファイル'],
     ['著者', '記事ごとに、書き手のペンネームを表示しています。'],
     [
       'お問い合わせ',
       <>
-        {s.contactEmail ? (
-          <a className="link" href={`mailto:${s.contactEmail}`}>
-            {s.contactEmail}
-          </a>
-        ) : (
-          '準備中'
-        )}
+        <Link className="link" href="/contact">
+          お問い合わせフォーム
+        </Link>
         {s.contactNote ? <span className="mt-1 block text-sm text-sub">{s.contactNote}</span> : null}
       </>,
     ],
@@ -52,7 +44,7 @@ export default async function AboutPage() {
             ))}
           </dl>
           <p className="mt-6 text-[0.9375rem] text-sub">
-            記事の内容に誤りがある場合は、お問い合わせ先、または会員の方は記事ページの「誤り報告」からお知らせください。
+            記事の内容に誤りがある場合は、お問い合わせフォーム、または会員の方は記事ページの「誤り報告」からお知らせください。
           </p>
           <div className="mt-8">
             <UnofficialNotice settings={s} />
