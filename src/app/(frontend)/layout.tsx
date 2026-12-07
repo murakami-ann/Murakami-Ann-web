@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Image from 'next/image'
 import Link from 'next/link'
 import React from 'react'
 
@@ -64,9 +65,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <header className="sticky top-0 z-40 bg-sky-deep/95 text-white shadow-md shadow-black/10 backdrop-blur">
           <div className="container-wide flex flex-wrap items-center gap-x-6 gap-y-1 py-2 lg:flex-nowrap">
             <Link href="/" className="inline-flex min-h-12 items-center gap-2.5 text-[1.375rem] font-bold tracking-[0.18em]">
-              <svg aria-hidden viewBox="0 0 24 24" className="size-6 fill-amber">
-                <path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z" />
-              </svg>
+              <Image src="/brand/mark-white.png" alt="" width={46} height={32} priority className="h-8 w-auto" />
               {SITE_NAME}
             </Link>
             <div className="order-3 w-full min-w-0 lg:order-2 lg:w-auto">

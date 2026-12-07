@@ -12,6 +12,10 @@ const nextConfig: NextConfig = {
       {
         pathname: '/api/media/file/**',
       },
+      // サイトのロゴ（public/brand）
+      {
+        pathname: '/brand/**',
+      },
     ],
   },
   webpack: (webpackConfig) => {

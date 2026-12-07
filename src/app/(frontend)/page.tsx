@@ -1,3 +1,4 @@
+import Image from 'next/image'
 import Link from 'next/link'
 
 import { SkyArt } from '@/components/SkyArt'
@@ -24,6 +25,7 @@ export default async function HomePage() {
       <section className="page-band">
         <SkyArt />
         <div className="container-wide relative flex min-h-[26rem] flex-col justify-center py-16 sm:min-h-[32rem]">
+          <Image src="/brand/mark-white.png" alt="" width={320} height={223} priority className="mb-6 h-20 w-auto self-start sm:h-28" />
           <h1 className="text-[3.25rem] leading-none font-bold tracking-[0.12em] drop-shadow-sm sm:text-[5.5rem]">{SITE_NAME}</h1>
           <p className="mt-6 max-w-[34em] text-[1.0625rem] leading-[1.9] text-white/90 sm:text-lg">
             フライトシミュレーターについての個人の記録です。日本で飛ぶための公開情報のメモ、海外から来るパイロット向けの案内、X-Planeのリバリーやプラグインの作り方を扱います。
