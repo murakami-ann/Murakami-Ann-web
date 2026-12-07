@@ -1,6 +1,7 @@
 import { Suspense } from 'react'
 
 import { ResetPasswordForm } from '../AuthForms'
+import { AuthShell } from '../AuthShell'
 import { requireMembershipOpen } from '../guard'
 
 export const metadata = { title: '新しいパスワード', robots: { index: false } }
@@ -8,11 +9,10 @@ export const metadata = { title: '新しいパスワード', robots: { index: fa
 export default function ResetPage() {
   requireMembershipOpen()
   return (
-    <div className="wrap" style={{ maxWidth: 480 }}>
-      <h1>新しいパスワード</h1>
+    <AuthShell eyebrow="Password" title="新しいパスワード">
       <Suspense>
         <ResetPasswordForm />
       </Suspense>
-    </div>
+    </AuthShell>
   )
 }

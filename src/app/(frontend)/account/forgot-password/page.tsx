@@ -1,4 +1,5 @@
 import { ForgotPasswordForm } from '../AuthForms'
+import { AuthShell } from '../AuthShell'
 import { requireMembershipOpen } from '../guard'
 
 export const metadata = { title: 'パスワードの再設定', robots: { index: false } }
@@ -6,9 +7,8 @@ export const metadata = { title: 'パスワードの再設定', robots: { index:
 export default function ForgotPage() {
   requireMembershipOpen()
   return (
-    <div className="wrap" style={{ maxWidth: 480 }}>
-      <h1>パスワードの再設定</h1>
+    <AuthShell eyebrow="Password" title="パスワードの再設定" lead="登録したメールアドレスに、再設定用のリンクを送ります。">
       <ForgotPasswordForm />
-    </div>
+    </AuthShell>
   )
 }

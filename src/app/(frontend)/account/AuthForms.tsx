@@ -5,6 +5,8 @@ import Script from 'next/script'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useEffect, useState, type FormEvent } from 'react'
 
+import { FormMessage } from '@/components/ActionForm'
+
 const post = async (url: string, body: unknown) => {
   const res = await fetch(url, {
     method: 'POST',
@@ -26,11 +28,7 @@ const useSubmit = () => {
 }
 
 const Msg = ({ msg }: { msg: { ok: boolean; text: string } | null }) =>
-  msg ? (
-    <p className={`form-msg ${msg.ok ? 'ok' : 'error'}`} role="status">
-      {msg.text}
-    </p>
-  ) : null
+  msg ? <FormMessage ok={msg.ok}>{msg.text}</FormMessage> : null
 
 /** 戻り先はサイト内のパスだけを許可する（外部サイトへのリダイレクトを防ぐ） */
 const safeNext = (v: string | null) => (v && v.startsWith('/') && !v.startsWith('//') ? v : '/account')
@@ -50,21 +48,23 @@ export const LoginForm = () => {
     router.refresh()
   }
   return (
-    <form className="stack" onSubmit={onSubmit}>
-      <label>
+    <form className="grid gap-5" onSubmit={onSubmit}>
+      <label className="field">
         メールアドレス
-        <input type="email" name="email" autoComplete="email" required />
+        <input className="input" type="email" name="email" autoComplete="email" required />
       </label>
-      <label>
+      <label className="field">
         パスワード
-        <input type="password" name="password" autoComplete="current-password" required />
+        <input className="input" type="password" name="password" autoComplete="current-password" required />
       </label>
       <div>
-        <button disabled={pending}>{pending ? '確認中…' : 'ログイン'}</button>
+        <button className="btn" disabled={pending}>{pending ? '確認中…' : 'ログイン'}</button>
       </div>
       <Msg msg={msg} />
       <p className="hint">
-        <Link href="/account/forgot-password">パスワードを忘れた場合</Link> ・ <Link href="/account/register">会員登録</Link>
+        <Link className="link" href="/account/forgot-password">パスワードを忘れた場合</Link>
+        <span aria-hidden className="mx-2 text-stone-300">/</span>
+        <Link className="link" href="/account/register">会員登録</Link>
       </p>
     </form>
   )
@@ -101,27 +101,30 @@ export const RegisterForm = ({ turnstileSiteKey }: { turnstileSiteKey?: string }
   }
   if (done) return <Msg msg={msg} />
   return (
-    <form className="stack" onSubmit={onSubmit}>
-      <label>
+    <form className="grid gap-5" onSubmit={onSubmit}>
+      <label className="field">
         メールアドレス
-        <input type="email" name="email" autoComplete="email" required maxLength={254} />
+        <input className="input" type="email" name="email" autoComplete="email" required maxLength={254} />
       </label>
-      <label>
-        パスワード <span className="hint">（10文字以上）</span>
-        <input type="password" name="password" autoComplete="new-password" required minLength={10} maxLength={128} />
-      </label>
-      <label>
-        表示名 <span className="hint">（2〜20文字。コメントに表示されます。実名・Discord名・CIDは使わないでください）</span>
-        <input type="text" name="displayName" required minLength={2} maxLength={20} />
-      </label>
-      <label className="check">
-        <input type="checkbox" name="agree" required />
+      <label className="field">
         <span>
-          <Link href="/terms" target="_blank">利用規約</Link>と<Link href="/privacy" target="_blank">プライバシーポリシー</Link>に同意します
+          パスワード <span className="hint">（10文字以上）</span>
+        </span>
+        <input className="input" type="password" name="password" autoComplete="new-password" required minLength={10} maxLength={128} />
+      </label>
+      <label className="field">
+        表示名
+        <input className="input" type="text" name="displayName" required minLength={2} maxLength={20} />
+        <span className="hint">2〜20文字。コメントに表示されます。実名・Discord名・CIDは使わないでください。</span>
+      </label>
+      <label className="flex min-h-11 items-start gap-3 text-sm text-stone-700">
+        <input className="mt-1 size-5 shrink-0 accent-fuchsia-800" type="checkbox" name="agree" required />
+        <span>
+          <Link className="link" href="/terms" target="_blank">利用規約</Link>と<Link className="link" href="/privacy" target="_blank">プライバシーポリシー</Link>に同意します
         </span>
       </label>
-      <label className="check">
-        <input type="checkbox" name="ageConfirmed" required />
+      <label className="flex min-h-11 items-start gap-3 text-sm text-stone-700">
+        <input className="mt-1 size-5 shrink-0 accent-fuchsia-800" type="checkbox" name="ageConfirmed" required />
         <span>18歳以上です。または、18歳未満で保護者の同意を得ています</span>
       </label>
       {turnstileSiteKey ? (
@@ -131,7 +134,7 @@ export const RegisterForm = ({ turnstileSiteKey }: { turnstileSiteKey?: string }
         </>
       ) : null}
       <div>
-        <button disabled={pending}>{pending ? '送信中…' : '登録する'}</button>
+        <button className="btn" disabled={pending}>{pending ? '送信中…' : '登録する'}</button>
       </div>
       <Msg msg={msg} />
     </form>
@@ -158,7 +161,7 @@ export const VerifyEmail = () => {
     <>
       <Msg msg={msg ?? { ok: true, text: '確認しています…' }} />
       {msg?.ok ? (
-        <Link className="button" href="/account/login">
+        <Link className="btn mt-4" href="/account/login">
           ログイン
         </Link>
       ) : null}
@@ -178,13 +181,13 @@ export const ForgotPasswordForm = () => {
     setMsg({ ok: true, text: '登録されているメールアドレスであれば、再設定用のメールを送りました。' })
   }
   return (
-    <form className="stack" onSubmit={onSubmit}>
-      <label>
+    <form className="grid gap-5" onSubmit={onSubmit}>
+      <label className="field">
         登録したメールアドレス
-        <input type="email" name="email" autoComplete="email" required />
+        <input className="input" type="email" name="email" autoComplete="email" required />
       </label>
       <div>
-        <button disabled={pending}>送信</button>
+        <button className="btn" disabled={pending}>送信</button>
       </div>
       <Msg msg={msg} />
     </form>
@@ -208,13 +211,15 @@ export const ResetPasswordForm = () => {
     router.refresh()
   }
   return (
-    <form className="stack" onSubmit={onSubmit}>
-      <label>
-        新しいパスワード <span className="hint">（10文字以上）</span>
-        <input type="password" name="password" autoComplete="new-password" required minLength={10} maxLength={128} />
+    <form className="grid gap-5" onSubmit={onSubmit}>
+      <label className="field">
+        <span>
+          新しいパスワード <span className="hint">（10文字以上）</span>
+        </span>
+        <input className="input" type="password" name="password" autoComplete="new-password" required minLength={10} maxLength={128} />
       </label>
       <div>
-        <button disabled={pending}>変更する</button>
+        <button className="btn" disabled={pending}>変更する</button>
       </div>
       <Msg msg={msg} />
     </form>
@@ -225,7 +230,7 @@ export const LogoutButton = () => {
   const router = useRouter()
   return (
     <button
-      className="secondary"
+      className="btn-secondary"
       onClick={async () => {
         await post('/api/members/logout', {})
         router.push('/')
@@ -252,16 +257,16 @@ export const WithdrawForm = () => {
     router.refresh()
   }
   return (
-    <form className="stack" onSubmit={onSubmit}>
+    <form className="grid gap-5" onSubmit={onSubmit}>
       <p className="hint">
         退会すると、メールアドレス・表示名・ログイン日・読了の記録・ダイヤモンド申請を削除します。公開済みのコメントは「退会した会員」と表示して残ります。消したいコメントは先に削除してください。
       </p>
-      <label>
+      <label className="field">
         確認のためパスワードを入力
-        <input type="password" name="password" autoComplete="current-password" required />
+        <input className="input" type="password" name="password" autoComplete="current-password" required />
       </label>
       <div>
-        <button className="danger" disabled={pending}>
+        <button className="btn-danger" disabled={pending}>
           退会する
         </button>
       </div>
@@ -275,6 +280,7 @@ export const FlyjpButton = () => {
   return (
     <>
       <button
+        className="btn"
         disabled={pending}
         onClick={async () => {
           setPending(true)
