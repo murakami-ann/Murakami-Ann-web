@@ -20,6 +20,7 @@ Unofficial personal notes for flying in Japan / 日本で飛ぶための公開�
 ## 計画資料
 
 - [Claude引き継ぎ](docs/Claude引き継ぎ.md)
+- [計画レビュー](docs/計画レビュー.md)
 - [初期構築手順](docs/初期構築手順.md)
 - [記事構成](docs/記事構成案.md)
 - [サイト名と置き場所案](docs/サイト名と置き場所案.md)
