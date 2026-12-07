@@ -3,6 +3,7 @@
  *
  * 構成: 全幅のメインビジュアル → 中央見出し＋説明 → 写真付きカードの一覧 → 枠で囲んだカテゴリ → サイトマップ付きフッター
  *       セクションごとに白と薄い灰色の背景を交互に塗り分ける。各一覧の最後に黒いボタンを1つ置く。
+ * 文字: Zen Kaku Gothic New（400 / 500 / 700）
  * 色（独自）:
  *   sky-deep  #0b2545  夜明け前の空（ヘッダー・帯）
  *   sky       #13467e  見出し下の説明・タグ
@@ -26,7 +27,7 @@
   --color-line: #d9dde2;
   --color-ok: #1f7a4c;
   --color-err: #b42318;
-  --font-sans: 'Noto Sans JP', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', 'Meiryo', system-ui, sans-serif;
+  --font-sans: var(--font-zen-kaku), 'Noto Sans JP', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', 'Meiryo', system-ui, sans-serif;
 }
 
 @layer base {

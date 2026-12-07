@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { Zen_Kaku_Gothic_New } from 'next/font/google'
 import Image from 'next/image'
 import Link from 'next/link'
 import React from 'react'
@@ -11,6 +12,15 @@ import { TIER_LABELS } from '@/lib/tiers'
 import { getViewer } from '@/lib/viewer'
 
 import './styles.css'
+
+// Zen Kaku Gothic New。ビルド時に取り込み、自サイトから配信する（閲覧時に Google へ問い合わせない）
+const zenKaku = Zen_Kaku_Gothic_New({
+  weight: ['400', '500', '700'],
+  subsets: ['latin'],
+  variable: '--font-zen-kaku',
+  display: 'swap',
+  preload: false,
+})
 
 
 export const metadata: Metadata = {
@@ -54,7 +64,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       : null
 
   return (
-    <html lang="ja">
+    <html lang="ja" className={zenKaku.variable}>
       <body className="flex min-h-dvh flex-col">
         <a
           href="#main"
