@@ -7,7 +7,7 @@ export const metadata = { title: 'パスワードの再設定', robots: { index:
 export default function ForgotPage() {
   requireMembershipOpen()
   return (
-    <AuthShell eyebrow="Password" title="パスワードの再設定" lead="登録したメールアドレスに、再設定用のリンクを送ります。">
+    <AuthShell title="パスワードの再設定" lead="登録したメールアドレスに、再設定用のリンクを送ります。">
       <ForgotPasswordForm />
     </AuthShell>
   )

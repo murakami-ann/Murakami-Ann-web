@@ -17,8 +17,8 @@ export const AdSlotClient = ({ client, slot }: { client: string; slot: string })
     }
   }, [])
   return (
-    <div className="my-12 min-h-[100px] text-center">
-      <div className="mb-1 font-mono text-[0.6875rem] uppercase tracking-[0.14em] text-stone-400">広告</div>
+    <div className="my-12 min-h-[100px] border-y border-rule py-3 text-center">
+      <div className="mb-2 text-xs text-muted">広告</div>
       <ins
         className="adsbygoogle"
         style={{ display: 'block' }}

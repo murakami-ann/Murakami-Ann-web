@@ -9,7 +9,7 @@ export const metadata = { title: 'ログイン', robots: { index: false } }
 export default function LoginPage() {
   requireMembershipOpen()
   return (
-    <AuthShell eyebrow="Log in" title="ログイン">
+    <AuthShell title="ログイン">
       <Suspense>
         <LoginForm />
       </Suspense>

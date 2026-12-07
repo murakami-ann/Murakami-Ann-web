@@ -9,7 +9,7 @@ export const metadata = { title: '新しいパスワード', robots: { index: fa
 export default function ResetPage() {
   requireMembershipOpen()
   return (
-    <AuthShell eyebrow="Password" title="新しいパスワード">
+    <AuthShell title="新しいパスワード">
       <Suspense>
         <ResetPasswordForm />
       </Suspense>

@@ -9,7 +9,7 @@ export const metadata = { title: 'メールアドレスの確認', robots: { ind
 export default function VerifyPage() {
   requireMembershipOpen()
   return (
-    <AuthShell eyebrow="Verify" title="メールアドレスの確認">
+    <AuthShell title="メールアドレスの確認">
       <Suspense>
         <VerifyEmail />
       </Suspense>

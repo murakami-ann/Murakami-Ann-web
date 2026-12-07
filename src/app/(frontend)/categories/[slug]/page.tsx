@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation'
 import { listPosts } from '@/lib/posts'
 import { getViewer } from '@/lib/viewer'
 
+import { Breadcrumb } from '../../Breadcrumb'
 import { PostList } from '../../PostList'
 
 export const dynamic = 'force-dynamic'
@@ -27,28 +28,29 @@ export default async function CategoryPage({ params }: Props) {
   if (!category) notFound()
   const posts = await listPosts({ category: { equals: category.id } }, 100)
   return (
-    <div className="mx-auto max-w-3xl px-4 sm:px-6" lang={category.language === 'en' ? 'en' : undefined}>
-      <nav aria-label="パンくず" className="pt-8 text-sm text-stone-500" lang="ja">
-        <Link href="/" className="link">
-          ホーム
-        </Link>
-        <span aria-hidden className="mx-2 text-stone-300">/</span>
-        <span aria-current="page">{category.name}</span>
-      </nav>
-      <header className="pt-6 pb-8">
-        <p className="eyebrow">Category</p>
-        <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">{category.name}</h1>
-        {category.description ? <p className="mt-3 text-lg text-stone-600">{category.description}</p> : null}
-        <p className="mt-2 font-mono text-sm tabular-nums text-stone-400">{posts.length} 本</p>
+    <div className="mx-auto max-w-6xl px-4 sm:px-8" lang={category.language === 'en' ? 'en' : undefined}>
+      <Breadcrumb items={[{ href: '/', label: 'ホーム' }]} />
+      <header className="max-w-[40em] pt-6 pb-10">
+        <h1 className="page-title">{category.name}</h1>
+        {category.description ? <p className="lead mt-3">{category.description}</p> : null}
+        <p className="mt-3 text-sm text-muted" lang="ja">
+          記事 <span className="figures text-base text-ink">{posts.length}</span> 本
+        </p>
       </header>
-      <PostList
-        posts={posts}
-        empty={
-          <>
-            このカテゴリの記事は準備中です。<Link href="/" className="link">新しい記事</Link>をご覧ください。
-          </>
-        }
-      />
+      <div className="max-w-[48rem]">
+        <PostList
+          posts={posts}
+          empty={
+            <>
+              このカテゴリの記事は準備中です。
+              <Link href="/" className="link">
+                新しい記事
+              </Link>
+              をご覧ください。
+            </>
+          }
+        />
+      </div>
     </div>
   )
 }

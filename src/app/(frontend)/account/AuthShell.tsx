@@ -1,11 +1,12 @@
 import type { ReactNode } from 'react'
 
-/** ログイン・登録などの短いフォーム画面の共通枠。1画面1目的（transient posture）で、余計な要素を置かない */
-export const AuthShell = ({ eyebrow, title, lead, children }: { eyebrow: string; title: string; lead?: ReactNode; children: ReactNode }) => (
-  <div className="mx-auto max-w-md px-4 pt-12 sm:pt-16">
-    <p className="eyebrow">{eyebrow}</p>
-    <h1 className="mt-3 text-3xl font-semibold tracking-tight">{title}</h1>
-    {lead ? <p className="mt-3 leading-relaxed text-stone-600">{lead}</p> : null}
-    <div className="card mt-8 p-5 sm:p-6">{children}</div>
+/** ログイン・登録などの短いフォーム画面の共通枠。1画面1目的で、余計な要素を置かない */
+export const AuthShell = ({ title, lead, children }: { title: string; lead?: ReactNode; children: ReactNode }) => (
+  <div className="mx-auto max-w-6xl px-4 sm:px-8">
+    <div className="max-w-[28rem] pt-14 sm:pt-20">
+      <h1 className="page-title">{title}</h1>
+      {lead ? <p className="mt-3 leading-relaxed text-muted">{lead}</p> : null}
+      <div className="mt-8 border-t-4 border-ink pt-6">{children}</div>
+    </div>
   </div>
 )

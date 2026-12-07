@@ -18,49 +18,47 @@ export default async function HomePage() {
   ])
 
   return (
-    <div className="mx-auto max-w-3xl px-4 sm:px-6">
-      {/* 導入: 何のサイトかを5秒で伝える。装飾的なヒーロー画像は置かない */}
-      <section className="pt-12 pb-8 sm:pt-16">
-        <p className="eyebrow">Flight sim notes</p>
-        <h1 className="mt-3 text-3xl font-semibold tracking-tight text-stone-900 sm:text-4xl">{SITE_NAME}</h1>
-        <p className="mt-4 max-w-2xl text-lg leading-relaxed text-stone-600">
+    <div className="mx-auto max-w-6xl px-4 sm:px-8">
+      {/* 導入: サイト名はヘッダーの標識が担うので、ここでは何のサイトかを一文で伝える */}
+      <section className="max-w-[38em] pt-14 pb-10 sm:pt-20">
+        <h1 className="sr-only">{SITE_NAME}</h1>
+        <p className="font-serif text-[1.375rem] leading-[1.85] sm:text-[1.625rem]">
           フライトシミュレーターについての個人の記録です。日本で飛ぶための公開情報のメモ、海外から来るパイロット向けの案内、X-Planeのリバリーやプラグインの作り方を扱います。
         </p>
       </section>
 
       <UnofficialNotice settings={settings} compact />
 
-      {/* 主役: 新しい記事 */}
-      <section aria-labelledby="latest" className="mt-12">
-        <div className="mb-4 flex items-baseline justify-between">
-          <h2 id="latest" className="text-2xl font-semibold tracking-tight">
+      <div className="mt-16 grid gap-16 lg:grid-cols-[1fr_17rem] lg:gap-20">
+        <section aria-labelledby="latest">
+          <h2 id="latest" className="section-title mb-5">
             新しい記事
           </h2>
-        </div>
-        <PostList posts={posts} />
-      </section>
+          <PostList posts={posts} />
+        </section>
 
-      {/* カテゴリから探す */}
-      <section aria-labelledby="cats" className="mt-16">
-        <h2 id="cats" className="mb-4 text-2xl font-semibold tracking-tight">
-          カテゴリから探す
-        </h2>
-        <ul className="grid gap-3 sm:grid-cols-3">
-          {categories.docs.map((c, i) => (
-            <li key={c.id}>
-              <Link
-                href={`/categories/${c.slug}`}
-                lang={c.language === 'en' ? 'en' : undefined}
-                className="card group flex h-full flex-col gap-2 p-5 transition-colors duration-150 hover:border-fuchsia-800/50"
-              >
-                <span className="font-mono text-xs tabular-nums text-stone-400">{String(i + 1).padStart(2, '0')}</span>
-                <span className="font-semibold text-stone-900 group-hover:text-fuchsia-900">{c.name}</span>
-                {c.description ? <span className="text-sm leading-relaxed text-stone-500">{c.description}</span> : null}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
+        <section aria-labelledby="cats">
+          <h2 id="cats" className="section-title mb-5">
+            カテゴリ
+          </h2>
+          <ul className="border-t border-ink">
+            {categories.docs.map((c) => (
+              <li key={c.id} className="border-b border-rule">
+                <Link
+                  href={`/categories/${c.slug}`}
+                  lang={c.language === 'en' ? 'en' : undefined}
+                  className="group block py-4"
+                >
+                  <span className="font-semibold underline decoration-transparent decoration-2 underline-offset-[5px] group-hover:decoration-sign">
+                    {c.name}
+                  </span>
+                  {c.description ? <span className="mt-1 block text-sm leading-relaxed text-muted">{c.description}</span> : null}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
     </div>
   )
 }

@@ -30,9 +30,9 @@ export default async function AccountPage() {
 
   if (suspendedMember) {
     return (
-      <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
-        <h1 className="text-3xl font-semibold tracking-tight">マイページ</h1>
-        <p role="note" className="mt-6 rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-amber-900">
+      <div className="mx-auto max-w-6xl px-4 py-14 sm:px-8">
+        <h1 className="page-title">マイページ</h1>
+        <p role="note" className="caution mt-6 max-w-[40em]">
           このアカウントは利用停止中です。ログインと投稿はできません。
         </p>
         <div className="mt-6">
@@ -66,49 +66,52 @@ export default async function AccountPage() {
   const metCount = rows.filter(([, now, need]) => now >= need).length
 
   return (
-    <div className="mx-auto max-w-3xl px-4 sm:px-6">
-      <header className="pt-12 pb-8">
-        <p className="eyebrow">My page</p>
-        <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">{member.displayName}</h1>
-        <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-stone-600">
-          <span className="inline-flex items-center rounded-md border border-fuchsia-800/40 bg-fuchsia-50 px-2.5 py-0.5 text-sm font-semibold text-fuchsia-900">
-            {TIER_LABELS[member.tier]}会員
-          </span>
+    <div className="mx-auto max-w-6xl px-4 sm:px-8">
+      <header className="pt-14 pb-10">
+        <h1 className="page-title">{member.displayName}</h1>
+        {/* 会員階級＝いまいる場所。位置標識で示す */}
+        <p className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-[0.9375rem] text-muted">
+          <span className="sign sign-location min-h-9">{TIER_LABELS[member.tier]}会員</span>
           {member.tierChangedAt ? (
-            <span className="font-mono text-sm tabular-nums text-stone-400">{formatDate(member.tierChangedAt)} から</span>
+            <span>
+              <span className="figures text-ink">{formatDate(member.tierChangedAt)}</span> から
+            </span>
           ) : null}
         </p>
       </header>
 
-      <div className="space-y-8">
+      <div className="max-w-[40em] space-y-16">
         {progress && stage >= 2 ? (
-          <section aria-labelledby="promo-h" className="card p-5 sm:p-6">
+          <section aria-labelledby="promo-h">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h2 id="promo-h" className="text-xl font-semibold tracking-tight">
+              <h2 id="promo-h" className="section-title">
                 プラチナ会員への条件
               </h2>
-              <p className="font-mono text-sm tabular-nums text-stone-500">
-                {metCount} / {rows.length} 達成
+              <p className="text-[0.9375rem] text-muted">
+                <span className="figures text-lg text-ink">
+                  {metCount} / {rows.length}
+                </span>{' '}
+                達成
               </p>
             </div>
             {member.autoPromotionHold ? (
-              <p role="note" className="mt-4 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+              <p role="note" className="caution mt-4">
                 現在、自動昇格は保留されています。
               </p>
             ) : null}
-            {/* 進捗バー: 目標までの距離を見せる（目標勾配効果）。達成した条件は emerald */}
-            <ul className="mt-5 space-y-4">
+            {/* 進捗: 目標までの距離を細い棒で見せる。達成した条件は緑 */}
+            <ul className="mt-5 border-t border-ink">
               {rows.map(([label, now, need, unit]) => {
                 const done = now >= need
                 const pct = need > 0 ? Math.min(100, Math.round((now / need) * 100)) : 100
                 return (
-                  <li key={label}>
-                    <div className="flex items-baseline justify-between gap-4 text-sm">
-                      <span className={done ? 'text-stone-500' : 'font-semibold text-stone-800'}>
-                        {done ? <span aria-hidden className="mr-1 text-emerald-700">✓</span> : null}
+                  <li key={label} className="border-b border-rule py-3">
+                    <div className="flex items-baseline justify-between gap-4 text-[0.9375rem]">
+                      <span className={done ? 'text-muted' : 'font-semibold'}>
+                        {done ? <span aria-hidden className="mr-1.5 text-ok">✓</span> : null}
                         {label}
                       </span>
-                      <span className={`font-mono tabular-nums ${done ? 'text-emerald-700' : 'text-stone-600'}`}>
+                      <span className={`figures ${done ? 'text-ok' : 'text-ink'}`}>
                         {Math.min(now, need)} / {need}
                         {unit}
                       </span>
@@ -119,10 +122,10 @@ export default async function AccountPage() {
                       aria-valuemin={0}
                       aria-valuemax={need}
                       aria-valuenow={Math.min(now, need)}
-                      className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-stone-200"
+                      className="mt-2 h-1 overflow-hidden bg-rule"
                     >
                       <div
-                        className={`h-full rounded-full transition-[width] duration-500 ${done ? 'bg-emerald-600' : 'bg-fuchsia-800'}`}
+                        className={`h-full ${done ? 'bg-ok' : 'bg-ink'}`}
                         style={{ width: `${pct}%` }}
                       />
                     </div>
@@ -137,8 +140,8 @@ export default async function AccountPage() {
         ) : null}
 
         {isPlatinumPlus ? (
-          <section aria-labelledby="proposal-h" className="card p-5 sm:p-6">
-            <h2 id="proposal-h" className="mb-4 text-xl font-semibold tracking-tight">
+          <section aria-labelledby="proposal-h">
+            <h2 id="proposal-h" className="section-title mb-4">
               記事の提案
             </h2>
             <ActionForm action={submitReport} submitLabel="提案する">
@@ -163,22 +166,22 @@ export default async function AccountPage() {
 
         {submissions ? (
           <section aria-labelledby="subs-h">
-            <h2 id="subs-h" className="mb-4 text-xl font-semibold tracking-tight">
+            <h2 id="subs-h" className="section-title mb-4">
               提案・報告の結果
             </h2>
             {submissions.docs.length === 0 ? (
-              <p className="text-sm text-stone-500">まだありません。記事ページの「誤り報告・情報提供」から送れます。</p>
+              <p className="text-muted">まだありません。記事ページの「誤り報告・情報提供」から送れます。</p>
             ) : (
-              <ul className="divide-y divide-stone-200 border-y border-stone-200">
+              <ul className="border-t border-ink">
                 {submissions.docs.map((s) => (
-                  <li key={s.id} className="grid gap-1 py-3 text-sm sm:grid-cols-[6.5rem_1fr_auto] sm:gap-4">
-                    <time className="font-mono tabular-nums text-stone-400">{formatDate(s.createdAt)}</time>
+                  <li key={s.id} className="grid gap-1 border-b border-rule py-3 text-[0.9375rem] sm:grid-cols-[6.5rem_1fr_auto] sm:gap-4">
+                    <time className="figures text-muted">{formatDate(s.createdAt)}</time>
                     <div className="min-w-0">
-                      <p className="text-xs text-stone-500">{SUBMISSION_TYPES[s.type]}</p>
-                      <p className="truncate text-stone-800">
+                      <p className="text-[0.8125rem] text-muted">{SUBMISSION_TYPES[s.type]}</p>
+                      <p className="truncate">
                         {s.title || (typeof s.targetPost === 'object' && s.targetPost ? s.targetPost.title : '') || s.body.slice(0, 40)}
                       </p>
-                      {s.reviewReason ? <p className="mt-1 text-stone-500">{s.reviewReason}</p> : null}
+                      {s.reviewReason ? <p className="mt-1 text-muted">{s.reviewReason}</p> : null}
                     </div>
                     <StatusPill status={s.status} />
                   </li>
@@ -187,17 +190,17 @@ export default async function AccountPage() {
             )}
           </section>
         ) : member.tier === 'bronze' ? (
-          <p className="text-sm text-stone-500">提案・報告の採用・却下の確認は、プラチナ会員からできます。</p>
+          <p className="text-[0.9375rem] text-muted">提案・報告の採用・却下の確認は、プラチナ会員からできます。</p>
         ) : null}
 
         {stage >= 3 && member.tier === 'platinum' ? (
-          <section aria-labelledby="diamond-h" className="card p-5 sm:p-6">
-            <h2 id="diamond-h" className="mb-4 text-xl font-semibold tracking-tight">
+          <section aria-labelledby="diamond-h">
+            <h2 id="diamond-h" className="section-title mb-4">
               ダイヤモンド会員への申請
             </h2>
             {pendingApplication ? (
-              <p className="text-stone-700">
-                申請は審査中です（<span className="font-mono tabular-nums">{formatDate(pendingApplication.createdAt)}</span> 申請）。
+              <p>
+                申請は審査中です（<span className="figures">{formatDate(pendingApplication.createdAt)}</span> 申請）。
               </p>
             ) : (
               <ActionForm action={applyDiamond} submitLabel="申請する">
@@ -220,12 +223,12 @@ export default async function AccountPage() {
         ) : null}
 
         {stage >= 3 && member.tier === 'diamond' ? (
-          <section aria-labelledby="flyjp-h" className="card flex flex-wrap items-center justify-between gap-4 p-5 sm:p-6">
+          <section aria-labelledby="flyjp-h" className="flex flex-wrap items-center justify-between gap-4 border-y border-ink py-5">
             <div>
-              <h2 id="flyjp-h" className="text-xl font-semibold tracking-tight">
+              <h2 id="flyjp-h" className="section-title">
                 FlyJP
               </h2>
-              <p className="mt-1 text-sm text-stone-500">ダイヤモンド会員向けの別アプリです。</p>
+              <p className="mt-1 text-[0.9375rem] text-muted">ダイヤモンド会員向けの別アプリです。</p>
             </div>
             <Link href="/flyjp" className="btn">
               FlyJPを開く
@@ -233,8 +236,8 @@ export default async function AccountPage() {
           </section>
         ) : null}
 
-        <section aria-label="アカウント設定" className="space-y-3">
-          <h2 className="eyebrow text-stone-500">Settings</h2>
+        <section aria-labelledby="settings-h">
+          <h2 id="settings-h" className="section-title mb-4">アカウントの設定</h2>
           <details className="disclosure">
             <summary>表示名の変更</summary>
             <div>
@@ -258,21 +261,21 @@ export default async function AccountPage() {
           <details className="disclosure">
             <summary>パスワードの変更</summary>
             <div>
-              <Link href="/account/forgot-password" className="link text-sm">
+              <Link href="/account/forgot-password" className="link">
                 再設定用のメールを送る
               </Link>
             </div>
           </details>
-          {/* 危険な操作は最後に置き、折りたたむ（ejector seat を隠す） */}
+          {/* 取り消せない操作は最後に置き、折りたたむ */}
           <details className="disclosure">
-            <summary className="text-red-800!">退会</summary>
+            <summary className="text-err!">退会</summary>
             <div>
               <WithdrawForm />
             </div>
           </details>
         </section>
 
-        <div className="border-t border-stone-200 pt-6">
+        <div>
           <LogoutButton />
         </div>
       </div>
@@ -283,12 +286,12 @@ export default async function AccountPage() {
 const StatusPill = ({ status }: { status: string }) => {
   const tone =
     status === 'accepted' || status === 'approved'
-      ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+      ? 'border-ok text-ok'
       : status === 'pending'
-        ? 'border-amber-200 bg-amber-50 text-amber-900'
-        : 'border-stone-200 bg-stone-100 text-stone-600'
+        ? 'border-sign-ink bg-sign text-sign-ink'
+        : 'border-rule text-muted'
   return (
-    <span className={`inline-flex h-6 items-center self-start rounded-md border px-2 text-xs font-semibold ${tone}`}>
+    <span className={`inline-flex h-6 items-center self-start rounded-[3px] border px-2 text-[0.8125rem] font-semibold ${tone}`}>
       {STATUS_LABEL[status] ?? status}
     </span>
   )
