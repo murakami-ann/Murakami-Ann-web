@@ -5,6 +5,7 @@ import { generateExpiredPayloadCookie } from 'payload/shared'
 import { activeMember, memberWithTier } from '../access'
 import { getMembershipStage } from '../lib/env'
 import { flyjpConfigured, signFlyjpToken } from '../lib/flyjp'
+import { deleteUnconfirmedMembers, isValidCleanupToken } from '../lib/memberCleanup'
 import { recordRead } from '../lib/membership'
 import { clientIp, verifyTurnstile } from '../lib/turnstile'
 import { memberDiscordEndpoints } from './memberDiscord'
@@ -117,4 +118,16 @@ const flyjpToken: Endpoint = {
   },
 }
 
-export const memberEndpoints: Endpoint[] = [register, withdraw, read, flyjpToken, ...memberDiscordEndpoints]
+/** 確認されないまま30日たった会員登録の削除。Netlify の定期実行から呼ぶ（合言葉が必要） */
+const cleanupUnconfirmed: Endpoint = {
+  path: '/cleanup-unconfirmed',
+  method: 'post',
+  handler: async (req) => {
+    if (!isValidCleanupToken(req.headers.get('authorization'))) return json({ error: 'forbidden' }, 403)
+    const deleted = await deleteUnconfirmedMembers(req.payload)
+    if (deleted) req.payload.logger.info({ msg: '確認されていない会員登録を削除しました', deleted })
+    return json({ ok: true, deleted })
+  },
+}
+
+export const memberEndpoints: Endpoint[] = [register, withdraw, read, flyjpToken, cleanupUnconfirmed, ...memberDiscordEndpoints]
