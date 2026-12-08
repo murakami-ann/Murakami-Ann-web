@@ -127,6 +127,26 @@ describe('記事の書きやすさ', () => {
     expect(html).toContain('alt="計器の画面"')
   })
 
+  it('本文の見出し1〜6に、それぞれの見た目を付ける（見出し1は h2 として出す）', () => {
+    const heading = (tag: string) => ({
+      type: 'heading',
+      tag,
+      version: 1,
+      format: '',
+      indent: 0,
+      direction: null,
+      children: [{ type: 'text', text: tag, format: 0, style: '', mode: 'normal', detail: 0, version: 1 }],
+    })
+    const html = renderToStaticMarkup(
+      RichText({
+        data: { root: { type: 'root', format: '', indent: 0, version: 1, direction: null, children: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'].map(heading) } } as never,
+      }),
+    )
+    expect(html).not.toContain('<h1')
+    expect(html).toContain('<h2 class="rt-h1">h1</h2>')
+    for (const t of ['h2', 'h3', 'h4', 'h5', 'h6']) expect(html).toContain(`<${t} class="rt-${t}">${t}</${t}>`)
+  })
+
   it('記事一覧はカテゴリでグループ化でき、編集画面からプレビューを開ける', () => {
     expect(Posts.admin?.groupBy).toBe(true)
     const preview = Posts.admin?.preview as (doc: Record<string, unknown>) => string | null

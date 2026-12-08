@@ -13,8 +13,17 @@ const pickSrc = (doc: Media, size: string) =>
   doc.url ||
   ''
 
+/** 本文の見出しの段階。ページのタイトルが h1 なので、本文の「見出し1」は h2 として出し、見た目で区別する */
+const HEADING_TAGS = { h1: 'h2', h2: 'h2', h3: 'h3', h4: 'h4', h5: 'h5', h6: 'h6' } as const
+type HeadingLevel = keyof typeof HEADING_TAGS
+
 const converters: JSXConvertersFunction = ({ defaultConverters }) => ({
   ...defaultConverters,
+  heading: ({ node, nodesToJSX }) => {
+    const level = (node.tag in HEADING_TAGS ? node.tag : 'h2') as HeadingLevel
+    const Tag = HEADING_TAGS[level]
+    return <Tag className={`rt-${level}`}>{nodesToJSX({ nodes: node.children })}</Tag>
+  },
   upload: ({ node }) => {
     const doc = (node as { value?: unknown }).value
     if (!doc || typeof doc !== 'object') return null

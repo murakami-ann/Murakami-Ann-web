@@ -554,7 +554,7 @@ export interface Announcement {
   createdAt: string;
 }
 /**
- * AI（Museなど）から記事の下書きを書くための鍵。作った人として動き、下書きの作成・更新しかできない。鍵は作ったときに一度だけ表示されるので、AIの接続画面にだけ入れる。使わなくなったら削除する。
+ * AI（Museなど）から記事の下書きを書くための鍵。作った人として動き、下書きの作成・更新と読むことしかできない。「新しいAPI Keyを生成」で出た値を、保存する前にコピーして、AIの接続画面にだけ入れる（保存すると伏せ字になる）。分からなくなったら、鍵の横の回転ボタンで作り直して保存する。使わなくなったら削除する。
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-mcp-api-keys".
