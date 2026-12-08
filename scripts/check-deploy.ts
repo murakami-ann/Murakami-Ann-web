@@ -198,8 +198,10 @@ const main = async () => {
   })
 
   await check('ads.txt', async () => {
-    const s = (await get('/ads.txt')).status
-    add(s === 200 ? true : 'warn', 'ads.txt', s === 200 ? undefined : `${s}（AdSense を設定するまでは問題なし）`)
+    const r = await get('/ads.txt')
+    const body = r.status === 200 ? (await r.text()).trim() : ''
+    const ok = /^google\.com, pub-\d{16}, DIRECT, f08c47fec0942fa0$/.test(body)
+    add(ok, 'ads.txt', ok ? body : `${r.status} ${body.slice(0, 80)}`)
   })
 
   // ---- 結果 ----
