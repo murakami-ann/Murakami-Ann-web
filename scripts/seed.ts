@@ -1,7 +1,7 @@
 /**
  * 初期データの投入（docs/記事構成案.md に基づく）。
  * - カテゴリ3件
- * - 初期記事9本を「下書き」で作る。本文は構成メモだけで、記事の内容は書き手が書く
+ * - 初期記事9本を「下書き」で作る。本文は構成メモと書き方の型（docs/記事の書き方テンプレート.md）だけで、記事の内容は書き手が書く
  *   （にこゆきは記事の編集・監修・内容決定をしないため、公開はしない）
  * - サイト設定（非公式注記、開示する管理者名）
  * 何度実行しても重複しない。
@@ -85,6 +85,38 @@ const POSTS: Record<string, Outline[]> = {
 
 const text = (t: string) => ({ type: 'text', text: t, format: 0, style: '', mode: 'normal', detail: 0, version: 1 })
 const para = (t: string) => ({ type: 'paragraph', format: '', indent: 0, version: 1, direction: 'ltr', textFormat: 0, children: [text(t)] })
+const heading = (t: string) => ({ type: 'heading', tag: 'h2', format: '', indent: 0, version: 1, direction: 'ltr', children: [text(t)] })
+const bullets = (items: string[]) => ({
+  type: 'list',
+  listType: 'bullet',
+  start: 1,
+  tag: 'ul',
+  format: '',
+  indent: 0,
+  version: 1,
+  direction: 'ltr',
+  children: items.map((p, i) => ({ type: 'listitem', value: i + 1, format: '', indent: 0, version: 1, direction: 'ltr', children: [text(p)] })),
+})
+
+/**
+ * 下書きの本文。構成メモと、書き方の型（docs/記事の書き方テンプレート.md）だけを入れる。
+ * 中身は書き手が書く。［ ］と [ ] の案内は、公開前に書き手が消す。
+ */
+const TEMPLATE = {
+  ja: [
+    ['この記事で扱うこと', '［読み終えたパイロットが分かること・できることを1〜2文で。扱わないこと（管制官訓練、非公開の運用など）があれば一言添える］'],
+    ['本文', '［見出しは自由に足してよい。規則や手順は、公開資料に書いてある範囲だけを、資料名を示しながら書く。資料は転載せず、要約とリンクにとどめる］'],
+    ['個人的な観察', '［体験や印象を書くときは、規則と混ざらないようここに分ける。日時・便名・相手の管制官など、本人が分かる組み合わせは書かない。書かないなら見出しごと消す］'],
+    ['公式情報で確認すること', '［最新の運用は公式情報で確認するよう案内し、資料へのリンクを置く。資料名・URL・確認日は「出典と確認日」タブにも入れる］'],
+  ],
+  en: [
+    ['What this article covers', '[In one or two sentences: what a pilot will know after reading. Mention anything out of scope, such as controller training or non-public procedures]'],
+    ['Rules and procedures', '[Add headings as needed. State only what public documents say, and name the document. Summarise and link; do not copy the document]'],
+    ['Personal observations', '[Keep your own impressions here, separate from the rules. No dates, flight numbers or controller names that could identify you. Delete this section if unused]'],
+    ['Check the official sources', '[Point readers to the official sources for current procedures. Also add each document, URL and check date in the 出典と確認日 tab]'],
+  ],
+} as const
+
 const outline = (o: Outline) => ({
   root: {
     type: 'root',
@@ -93,18 +125,13 @@ const outline = (o: Outline) => ({
     version: 1,
     direction: 'ltr',
     children: [
-      para(o.language === 'en' ? '[Draft outline — to be written by the author]' : '【構成メモ。本文は書き手が執筆する】'),
-      {
-        type: 'list',
-        listType: 'bullet',
-        start: 1,
-        tag: 'ul',
-        format: '',
-        indent: 0,
-        version: 1,
-        direction: 'ltr',
-        children: o.points.map((p, i) => ({ type: 'listitem', value: i + 1, format: '', indent: 0, version: 1, direction: 'ltr', children: [text(p)] })),
-      },
+      para(
+        o.language === 'en'
+          ? '[Draft outline — to be written by the author. Remove this paragraph, the outline and every [ ] note before publishing]'
+          : '【構成メモ。本文は書き手が執筆する。公開前に、この段落・構成メモ・［ ］の案内を消す】',
+      ),
+      bullets(o.points),
+      ...TEMPLATE[o.language].flatMap(([h, note]) => [heading(h), para(note)]),
     ],
   },
 })
