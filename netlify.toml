@@ -2,6 +2,8 @@
 [build]
   command = "pnpm run build:netlify"
   publish = ".next"
+  # 文書だけの変更では本番デプロイしない（1回15クレジット）。判定は scripts/netlify-ignore.sh
+  ignore = "sh scripts/netlify-ignore.sh"
 
 [build.environment]
   NODE_VERSION = "22"
