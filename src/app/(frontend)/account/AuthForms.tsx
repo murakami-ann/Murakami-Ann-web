@@ -1,11 +1,11 @@
 'use client'
 
 import Link from 'next/link'
-import Script from 'next/script'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 
 import { FormMessage } from '@/components/ActionForm'
+import { TurnstileWidget, type TurnstileHandle } from '@/components/TurnstileWidget'
 
 const post = async (url: string, body: unknown) => {
   const res = await fetch(url, {
@@ -70,14 +70,9 @@ export const LoginForm = () => {
   )
 }
 
-declare global {
-  interface Window {
-    turnstile?: { reset: () => void }
-  }
-}
-
 export const RegisterForm = ({ turnstileSiteKey }: { turnstileSiteKey?: string }) => {
   const { pending, setPending, msg, setMsg } = useSubmit()
+  const turnstile = useRef<TurnstileHandle>(null)
   const [done, setDone] = useState(false)
   const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -93,7 +88,7 @@ export const RegisterForm = ({ turnstileSiteKey }: { turnstileSiteKey?: string }
     })
     setPending(false)
     if (!ok) {
-      window.turnstile?.reset()
+      turnstile.current?.reset()
       return setMsg({ ok: false, text: errorText(json, '登録できませんでした。') })
     }
     setDone(true)
@@ -127,12 +122,7 @@ export const RegisterForm = ({ turnstileSiteKey }: { turnstileSiteKey?: string }
         <input className="mt-1 size-5 shrink-0 accent-brown" type="checkbox" name="ageConfirmed" required />
         <span>18歳以上です。または、18歳未満で保護者の同意を得ています</span>
       </label>
-      {turnstileSiteKey ? (
-        <>
-          <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer />
-          <div className="cf-turnstile" data-sitekey={turnstileSiteKey} data-language="ja" />
-        </>
-      ) : null}
+      {turnstileSiteKey ? <TurnstileWidget ref={turnstile} siteKey={turnstileSiteKey} action="signup" /> : null}
       <div>
         <button className="btn" disabled={pending}>{pending ? '送信中…' : '登録する'}</button>
       </div>
@@ -169,15 +159,23 @@ export const VerifyEmail = () => {
   )
 }
 
-export const ForgotPasswordForm = () => {
+export const ForgotPasswordForm = ({ turnstileSiteKey }: { turnstileSiteKey?: string }) => {
   const { pending, setPending, msg, setMsg } = useSubmit()
+  const turnstile = useRef<TurnstileHandle>(null)
   const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     const f = new FormData(e.currentTarget)
     setPending(true)
-    await post('/api/members/forgot-password', { email: f.get('email') })
+    const { ok, json } = await post('/api/members/forgot-password', {
+      email: f.get('email'),
+      turnstileToken: f.get('cf-turnstile-response'),
+    })
     setPending(false)
-    // 登録の有無は知らせない
+    // ボット対策で断られたときだけ知らせる。登録の有無は知らせない
+    if (!ok && json.errors?.[0]?.message?.includes('ボット対策')) {
+      turnstile.current?.reset()
+      return setMsg({ ok: false, text: errorText(json, 'ボット対策の確認に失敗しました。') })
+    }
     setMsg({ ok: true, text: '登録されているメールアドレスであれば、再設定用のメールを送りました。' })
   }
   return (
@@ -186,6 +184,7 @@ export const ForgotPasswordForm = () => {
         登録したメールアドレス
         <input className="input" type="email" name="email" autoComplete="email" required />
       </label>
+      {turnstileSiteKey ? <TurnstileWidget ref={turnstile} siteKey={turnstileSiteKey} action="password_reset" /> : null}
       <div>
         <button className="btn" disabled={pending}>送信</button>
       </div>

@@ -4,6 +4,7 @@ import { APIError } from 'payload'
 import { hasRole, MODERATION_ROLES, staffRole } from '../access'
 import { getMembershipStage, serverURL, SITE_NAME } from '../lib/env'
 import { detachMemberData, logTierEvent } from '../lib/membership'
+import { clientIp, verifyTurnstile } from '../lib/turnstile'
 import { TIER_LABELS, TIERS, tierBelow, tierRank, type Tier } from '../lib/tiers'
 import { memberEndpoints } from '../endpoints/members'
 
@@ -88,6 +89,19 @@ export const Members: CollectionConfig = {
     unlock: ({ req }) => hasRole(req.user, 'owner'),
   },
   hooks: {
+    // パスワード再設定メールの送信（/api/members/forgot-password）の前に、ボット対策を確認する。
+    // サーバー内部（Local API）からの呼び出しは対象にしない
+    beforeOperation: [
+      async ({ args, operation, req }) => {
+        if (operation !== 'forgotPassword' || req.payloadAPI === 'local') return args
+        const data = (args as { data?: { turnstileToken?: unknown } }).data
+        const token = data?.turnstileToken ?? (req.data as { turnstileToken?: unknown } | undefined)?.turnstileToken
+        if (!(await verifyTurnstile(token, { action: 'password_reset', ip: clientIp(req.headers) }))) {
+          throw new APIError('ボット対策の確認に失敗しました。もう一度お試しください。', 400)
+        }
+        return args
+      },
+    ],
     beforeLogin: [
       ({ user }) => {
         if (getMembershipStage() < 1) throw new APIError('現在、会員ログインは受け付けていません。', 403)

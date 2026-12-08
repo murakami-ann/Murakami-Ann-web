@@ -1,19 +1,20 @@
 'use client'
 
 import Link from 'next/link'
-import Script from 'next/script'
-import { useActionState, useEffect } from 'react'
+import { useActionState, useEffect, useRef } from 'react'
 
 import { FormMessage } from '@/components/ActionForm'
+import { TurnstileWidget, type TurnstileHandle } from '@/components/TurnstileWidget'
 import { CONTACT_KINDS } from '@/lib/contact'
 
 import { sendContact } from './actions'
 
 export const ContactForm = ({ turnstileSiteKey }: { turnstileSiteKey?: string }) => {
   const [state, action, pending] = useActionState(sendContact, null)
+  const turnstile = useRef<TurnstileHandle>(null)
   // ボット対策のトークンは1回しか使えないので、送信のたびに作り直す
   useEffect(() => {
-    if (state) (window as { turnstile?: { reset: () => void } }).turnstile?.reset()
+    if (state) turnstile.current?.reset()
   }, [state])
 
   if (state?.ok) return <FormMessage ok>{state.message}</FormMessage>
@@ -63,12 +64,7 @@ export const ContactForm = ({ turnstileSiteKey }: { turnstileSiteKey?: string })
           に同意します
         </span>
       </label>
-      {turnstileSiteKey ? (
-        <>
-          <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer />
-          <div className="cf-turnstile" data-sitekey={turnstileSiteKey} data-language="ja" />
-        </>
-      ) : null}
+      {turnstileSiteKey ? <TurnstileWidget ref={turnstile} siteKey={turnstileSiteKey} action="contact" /> : null}
       <div>
         <button type="submit" className="btn" disabled={pending}>
           {pending ? '送信中…' : '送信する'}

@@ -6,7 +6,7 @@ import { activeMember, memberWithTier } from '../access'
 import { getMembershipStage } from '../lib/env'
 import { flyjpConfigured, signFlyjpToken } from '../lib/flyjp'
 import { recordRead } from '../lib/membership'
-import { verifyTurnstile } from '../lib/turnstile'
+import { clientIp, verifyTurnstile } from '../lib/turnstile'
 import { memberDiscordEndpoints } from './memberDiscord'
 
 const json = (body: unknown, status = 200, headers?: HeadersInit) =>
@@ -30,8 +30,7 @@ const register: Endpoint = {
     const password = String(body.password ?? '')
     const displayName = String(body.displayName ?? '').trim()
 
-    const ip = req.headers.get('x-nf-client-connection-ip') ?? req.headers.get('x-forwarded-for')?.split(',')[0]
-    if (!(await verifyTurnstile(body.turnstileToken, ip))) return json({ error: 'ボット対策の確認に失敗しました。' }, 400)
+    if (!(await verifyTurnstile(body.turnstileToken, { action: 'signup', ip: clientIp(req.headers) }))) return json({ error: 'ボット対策の確認に失敗しました。' }, 400)
     if (body.agree !== true) return json({ error: '利用規約とプライバシーポリシーへの同意が必要です。' }, 400)
     if (!EMAIL_RE.test(email) || email.length > 254) return json({ error: 'メールアドレスの形式が正しくありません。' }, 400)
     if (password.length < 10 || password.length > 128) return json({ error: 'パスワードは10文字以上にしてください。' }, 400)
