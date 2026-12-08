@@ -256,14 +256,24 @@
   .prose-murakami > * + * {
     @apply mt-6;
   }
-  .prose-murakami h2 {
+  /* 見出し。エディタの「見出し1〜6」がそれぞれ別の見た目になる（.rt-h1 は本文の見出し1。要素は h2） */
+  .prose-murakami .rt-h1 {
+    @apply mt-16 border-b-4 border-brown pb-3 text-[1.875rem] leading-snug font-bold;
+  }
+  .prose-murakami h2:not(.rt-h1) {
     @apply mt-14 border-l-[6px] border-brown bg-paper px-4 py-2.5 text-[1.375rem] leading-snug font-bold;
   }
   .prose-murakami h3 {
     @apply mt-10 border-b-2 border-line pb-2 text-[1.1875rem] leading-snug font-bold;
   }
   .prose-murakami h4 {
-    @apply mt-8 font-bold;
+    @apply mt-8 border-l-4 border-caramel pl-3 text-[1.125rem] leading-snug font-bold;
+  }
+  .prose-murakami h5 {
+    @apply mt-6 text-[1.0625rem] leading-snug font-bold text-brown;
+  }
+  .prose-murakami h6 {
+    @apply mt-6 text-[0.9375rem] leading-snug font-bold text-sub;
   }
   .prose-murakami a {
     @apply text-brown underline underline-offset-4 hover:decoration-2;
