@@ -312,6 +312,8 @@ export interface Media {
    * CID、実名、Discordの通知、ファイルパス、コールサインなどが写っていないか確認する。
    */
   reviewed?: boolean | null;
+  prefix?: string | null;
+  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -755,6 +757,8 @@ export interface PostsSelect<T extends boolean = true> {
 export interface MediaSelect<T extends boolean = true> {
   alt?: T;
   reviewed?: T;
+  prefix?: T;
+  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;

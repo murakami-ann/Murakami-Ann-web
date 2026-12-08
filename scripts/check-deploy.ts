@@ -178,7 +178,9 @@ const main = async () => {
 
   // ---- 画像（R2） ----
   await check('画像の配信', async () => {
-    const { body } = await json('/api/media?limit=1&depth=0')
+    const { status, body } = await json('/api/media?limit=1&depth=0')
+    // 画像が0枚でも一覧のAPIは200を返す。500なら表の列が足りないなど、管理画面の画像一覧も壊れている
+    add(status === 200, '画像の一覧API', `${status}`)
     const doc = (body as Docs | null)?.docs?.[0]
     if (!doc) return add('warn', '画像の配信', '画像が1枚もないため未確認')
     const url = String(doc.url ?? '')

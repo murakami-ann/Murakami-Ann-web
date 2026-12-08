@@ -111,6 +111,9 @@ export default buildConfig({
     }),
     s3Storage({
       enabled: r2Enabled,
+      // R2 を使わない手元の環境でも、画像の表に同じ列（prefix・_objectKey）を作る。
+      // 環境ごとに表の形が変わると、本番だけ列が足りずに画像の一覧が壊れる（2026-12-08 に発生）
+      alwaysInsertFields: true,
       collections: {
         media: {
           prefix: 'media',
