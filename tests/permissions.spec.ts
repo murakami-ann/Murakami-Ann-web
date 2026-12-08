@@ -112,11 +112,38 @@ describe('記事の作成・編集', () => {
     expect(doc.author).toBeTruthy() // 書き手のペンネームが既定で入る
   })
 
-  it('サイト管理者・開示管理者・モデレーター・会員は記事を作成・編集できない', async () => {
-    for (const u of [owner, admin, moderator, diamond]) {
+  it('開示管理者・モデレーター・会員は記事を作成・編集できない', async () => {
+    for (const u of [admin, moderator, diamond]) {
       await denied(() => payload.create({ collection: 'posts', data: data(), draft: true, ...as(u) }))
       await denied(() => payload.update({ collection: 'posts', id: publicPost.id, data: { title: 'x' }, ...as(u) }))
     }
+  })
+
+  it('サイト管理者は自分の記事と著者未設定の下書きだけを書け、ほかの書き手の記事は編集できない', async () => {
+    // 自分の著者プロフィールを持つサイト管理者
+    const pen = await payload.create({ collection: 'authors', data: { penName: '管理者の筆名', slug: `own-${Date.now()}` }, overrideAccess: true })
+    await payload.update({ collection: 'users', id: owner.id, data: { author: pen.id }, overrideAccess: true })
+    const me = { ...owner, author: pen.id } as Actor
+
+    // 作成すると自分の著者プロフィールが入り、そのまま編集できる
+    const mine = await payload.create({ collection: 'posts', data: data(), draft: true, ...as(me) })
+    expect(mine.author === pen.id || mine.author?.id === pen.id).toBe(true)
+    const edited = await payload.update({ collection: 'posts', id: mine.id, data: { title: '自分の記事' }, draft: true, ...as(me) })
+    expect(edited.title).toBe('自分の記事')
+
+    // 著者が未設定の下書き（初期データ）は編集できる
+    const seed = await payload.create({ collection: 'posts', data: data(), draft: true, overrideAccess: true })
+    expect((await payload.update({ collection: 'posts', id: seed.id, data: { title: '構成' }, draft: true, ...as(me) })).title).toBe('構成')
+
+    // ほかの書き手の記事は編集・削除できず、ほかの書き手の名前でも書けない
+    await denied(() => payload.update({ collection: 'posts', id: publicPost.id, data: { title: 'x' }, ...as(me) }))
+    await denied(() => payload.delete({ collection: 'posts', id: publicPost.id, ...as(me) }))
+    await denied(() => payload.create({ collection: 'posts', data: { ...data(), author: writer.author as number }, draft: true, ...as(me) }))
+
+    // 著者プロフィールが無いサイト管理者は、ほかの書き手の記事を編集できない
+    await denied(() => payload.update({ collection: 'posts', id: publicPost.id, data: { title: 'x' }, ...as(owner) }))
+
+    await payload.update({ collection: 'users', id: owner.id, data: { author: null }, overrideAccess: true })
   })
 
   it('確認日の無い記事は公開できない', async () => {
