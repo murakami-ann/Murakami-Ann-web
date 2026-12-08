@@ -1,4 +1,3 @@
-import type { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -7,13 +6,11 @@ import { ActionForm } from '@/components/ActionForm'
 import { DiscordLink } from '@/components/DiscordLink'
 import { AdSlot } from '@/components/AdSense'
 import { ReadTracker } from '@/components/ReadTracker'
-import { RichText } from '@/components/RichText'
 import { UnofficialNotice } from '@/components/UnofficialNotice'
-import { airacCycle, isStale } from '@/lib/airac'
 import { commentGate } from '@/lib/commentGate'
 import { categoryHref } from '@/lib/categories'
 import { getMembershipStage } from '@/lib/env'
-import { catLang, catName } from '@/lib/i18n'
+import { catName } from '@/lib/i18n'
 import { getDict } from '@/lib/lang'
 import { formatDate, listPosts } from '@/lib/posts'
 import { lexicalToPlain } from '@/lib/richtext'
@@ -21,6 +18,7 @@ import { tierAtLeast } from '@/lib/tiers'
 import { getViewer } from '@/lib/viewer'
 
 import { Breadcrumb } from '../../Breadcrumb'
+import { PostBodyTop, PostHead } from '../PostArticle'
 import { PageBand } from '../../PageBand'
 import { Badge, PostList } from '../../PostList'
 import { deleteComment, postComment, submitBackgroundNote, submitReport } from '../../actions'
@@ -44,7 +42,13 @@ const loadPost = async (slug: string) => {
   if (getMembershipStage() < 1) return null
   const locked = await payload.find({
     collection: 'posts',
-    where: { and: [{ slug: { equals: slug } }, { _status: { equals: 'published' } }, { visibility: { equals: 'members' } }] },
+    where: {
+      and: [
+        { slug: { equals: slug } },
+        { _status: { equals: 'published' } },
+        { visibility: { equals: 'members' } },
+      ],
+    },
     limit: 1,
     depth: 0,
     overrideAccess: true,
@@ -100,12 +104,17 @@ export default async function PostPage({ params, searchParams }: Props) {
               ) : (
                 <>
                   <p className="text-xl font-bold">この記事は会員（ブロンズ以上）が読めます</p>
-                  <p className="mt-2 text-sub">メールアドレスだけで登録できます。登録は無料です。</p>
+                  <p className="mt-2 text-sub">
+                    メールアドレスだけで登録できます。登録は無料です。
+                  </p>
                   <div className="mt-8 flex flex-wrap justify-center gap-3">
                     <Link className="btn-primary" href="/account/register">
                       会員登録
                     </Link>
-                    <Link className="btn-white border-2 border-ink shadow-none" href={`/account/login?next=/posts/${slug}`}>
+                    <Link
+                      className="btn-white border-2 border-ink shadow-none"
+                      href={`/account/login?next=/posts/${slug}`}
+                    >
                       ログイン
                     </Link>
                   </div>
@@ -122,10 +131,7 @@ export default async function PostPage({ params, searchParams }: Props) {
   }
 
   const post = loaded.post
-  const author = typeof post.author === 'object' ? post.author : null
   const category = typeof post.category === 'object' ? post.category : null
-  const checked = post.checkedAt ? new Date(post.checkedAt) : null
-  const airac = checked ? airacCycle(checked) : null
   const path = `/posts/${post.slug}`
 
   const [notes, comments, relatedAll] = await Promise.all([
@@ -149,87 +155,23 @@ export default async function PostPage({ params, searchParams }: Props) {
           overrideAccess: false,
         })
       : null,
-    listPosts({ and: [category ? { category: { equals: category.id } } : {}, { language: { equals: ui } }] }, 6),
+    listPosts(
+      {
+        and: [category ? { category: { equals: category.id } } : {}, { language: { equals: ui } }],
+      },
+      6,
+    ),
   ])
   const related = relatedAll.filter((p) => p.id !== post.id).slice(0, 4)
 
-  const t = lang === 'en'
-    ? { checked: 'Checked', sources: 'Sources', noSources: 'No sources listed.', stale: 'This article was last checked over a year ago. Information may be out of date.' }
-    : { checked: '確認日', sources: '出典', noSources: '出典の記載はありません。', stale: '確認日から1年以上たっています。情報が古い可能性があります。' }
-
-  const hero = post.heroImage && typeof post.heroImage === 'object' ? post.heroImage : null
-  const heroUrl = hero ? hero.sizes?.wide?.url || hero.url : null
-
   return (
     <article lang={lang}>
-      <PageBand lang={lang}>
-        <Breadcrumb
-          lang={ui}
-          label={crumbLabel}
-          items={[
-            { href: '/', label: ui18n.home },
-            ...(category ? [{ href: categoryHref(category), label: catName(category, ui), lang: catLang(category, ui) }] : []),
-          ]}
-        />
-        <p className="mt-4 flex flex-wrap gap-1.5" lang={ui}>
-          {post.visibility === 'members' ? <Badge>{ui18n.membersOnly}</Badge> : null}
-        </p>
-        <h1 className="page-title mt-3 max-w-[30em]">{post.title}</h1>
-        <p className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1 text-[0.9375rem] text-brown">
-          {post.publishedAt ? <time className="tabular-nums">{formatDate(post.publishedAt).replaceAll('-', '.')}</time> : null}
-          {author ? <span>{author.penName}</span> : null}
-        </p>
-      </PageBand>
+      <PostHead post={post} lang={lang} />
 
       <div className="section section-paper pt-10 sm:pt-14">
         <div className="mx-auto max-w-[860px] px-5">
           <div className="card px-5 py-8 sm:px-12 sm:py-12">
-            {heroUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={heroUrl} alt={hero?.alt ?? ''} className="mb-10 w-full rounded-lg" />
-            ) : null}
-
-            {/* 出典パネル: 確認日とAIRACを大きく */}
-            <section aria-label={t.sources} className="mb-10 rounded-lg border-2 border-brown/20">
-              <dl className="grid grid-cols-2 divide-x divide-brown/20 bg-brown/5">
-                <div className="px-5 py-3">
-                  <dt className="text-[0.8125rem] font-bold text-brown">{t.checked}</dt>
-                  <dd className="text-xl font-bold tabular-nums">{checked ? formatDate(post.checkedAt) : '—'}</dd>
-                </div>
-                <div className="px-5 py-3">
-                  <dt className="text-[0.8125rem] font-bold text-brown">AIRAC</dt>
-                  <dd className="text-xl font-bold tabular-nums">{airac?.ident ?? '—'}</dd>
-                </div>
-              </dl>
-              <div className="border-t-2 border-brown/20 px-5 py-4 text-[0.9375rem]">
-                <p className="text-[0.8125rem] font-bold text-brown">{t.sources}</p>
-                {post.sources?.length ? (
-                  <ol className="mt-1 list-decimal space-y-1 pl-5 marker:font-bold marker:text-brown">
-                    {post.sources.map((s) => (
-                      <li key={s.id}>
-                        {s.url ? (
-                          <a href={s.url} rel="noopener noreferrer nofollow" target="_blank" className="link">
-                            {s.title}
-                          </a>
-                        ) : (
-                          s.title
-                        )}
-                        {s.checkedAt ? <span className="ml-2 text-sm text-sub tabular-nums">{formatDate(s.checkedAt)}</span> : null}
-                      </li>
-                    ))}
-                  </ol>
-                ) : (
-                  <p className="mt-1 text-sub">{t.noSources}</p>
-                )}
-                {isStale(post.checkedAt) ? (
-                  <p role="note" className="caution mt-4">
-                    {t.stale}
-                  </p>
-                ) : null}
-              </div>
-            </section>
-
-            <RichText id="post-body" data={post.content as SerializedEditorState} />
+            <PostBodyTop post={post} lang={lang} />
             {member ? <ReadTracker postId={post.id} targetId="post-body" /> : null}
 
             {notes.docs.length > 0 ? (
@@ -246,7 +188,12 @@ export default async function PostPage({ params, searchParams }: Props) {
                           {n.sources.map((s) => (
                             <li key={s.id}>
                               {s.url ? (
-                                <a href={s.url} rel="noopener noreferrer nofollow ugc" target="_blank" className="link">
+                                <a
+                                  href={s.url}
+                                  rel="noopener noreferrer nofollow ugc"
+                                  target="_blank"
+                                  className="link"
+                                >
                                   {s.title}
                                 </a>
                               ) : (
@@ -256,7 +203,9 @@ export default async function PostPage({ params, searchParams }: Props) {
                           ))}
                         </ul>
                       ) : null}
-                      <p className="mt-2 text-[0.8125rem] text-sub">会員からの{n.kind === 'addition' ? '追加' : '提案'}（書き手が確認済み）</p>
+                      <p className="mt-2 text-[0.8125rem] text-sub">
+                        会員からの{n.kind === 'addition' ? '追加' : '提案'}（書き手が確認済み）
+                      </p>
                     </li>
                   ))}
                 </ul>
@@ -294,14 +243,18 @@ export default async function PostPage({ params, searchParams }: Props) {
                       </span>
                       <input type="url" name="sourceUrl" className="input" placeholder="https://" />
                     </label>
-                    <p className="hint">個人を特定できる情報、内部資料、非公開の運用は書かないでください。</p>
+                    <p className="hint">
+                      個人を特定できる情報、内部資料、非公開の運用は書かないでください。
+                    </p>
                   </ActionForm>
                 </div>
               </details>
 
               {stage >= 2 && tierAtLeast(member.tier, 'platinum') ? (
                 <details className="disclosure">
-                  <summary>背景情報・出典を{member.tier === 'diamond' ? '追加する' : '提案する'}</summary>
+                  <summary>
+                    背景情報・出典を{member.tier === 'diamond' ? '追加する' : '提案する'}
+                  </summary>
                   <div>
                     <ActionForm action={submitBackgroundNote} submitLabel="送信する">
                       <input type="hidden" name="postId" value={post.id} />
@@ -315,7 +268,12 @@ export default async function PostPage({ params, searchParams }: Props) {
                       </label>
                       <label className="field">
                         出典のURL
-                        <input type="url" name="sourceUrl" className="input" placeholder="https://" />
+                        <input
+                          type="url"
+                          name="sourceUrl"
+                          className="input"
+                          placeholder="https://"
+                        />
                       </label>
                       <p className="hint">書き手が承認するまで公開されません。</p>
                     </ActionForm>
@@ -326,14 +284,27 @@ export default async function PostPage({ params, searchParams }: Props) {
           ) : null}
 
           {comments ? (
-            <section aria-labelledby="comments-h" className="card mt-10 px-5 py-8 sm:px-10" lang="ja">
+            <section
+              aria-labelledby="comments-h"
+              className="card mt-10 px-5 py-8 sm:px-10"
+              lang="ja"
+            >
               <h2 id="comments-h" className="mb-4 text-xl font-bold">
-                コメント <span className="ml-1 text-base font-normal text-sub">{comments.docs.length}件</span>
+                コメント{' '}
+                <span className="ml-1 text-base font-normal text-sub">
+                  {comments.docs.length}件
+                </span>
               </h2>
-              {comments.docs.length === 0 ? <p className="text-sub">まだコメントはありません。</p> : null}
+              {comments.docs.length === 0 ? (
+                <p className="text-sub">まだコメントはありません。</p>
+              ) : null}
               <ul>
                 {comments.docs.map((c) => {
-                  const mine = member && c.member != null && String(typeof c.member === 'object' ? c.member.id : c.member) === String(member.id)
+                  const mine =
+                    member &&
+                    c.member != null &&
+                    String(typeof c.member === 'object' ? c.member.id : c.member) ===
+                      String(member.id)
                   return (
                     <li key={c.id} className="border-b border-line py-5 last:border-b-0">
                       <p className="flex flex-wrap gap-x-4 text-[0.9375rem]">
@@ -343,7 +314,12 @@ export default async function PostPage({ params, searchParams }: Props) {
                       <p className="mt-1 leading-relaxed whitespace-pre-wrap">{c.body}</p>
                       {mine ? (
                         <div className="mt-3">
-                          <ActionForm action={deleteComment} submitLabel="自分のコメントを削除" resetOnSuccess={false} quiet>
+                          <ActionForm
+                            action={deleteComment}
+                            submitLabel="自分のコメントを削除"
+                            resetOnSuccess={false}
+                            quiet
+                          >
                             <input type="hidden" name="commentId" value={c.id} />
                             <input type="hidden" name="path" value={path} />
                           </ActionForm>
@@ -383,7 +359,9 @@ export default async function PostPage({ params, searchParams }: Props) {
         <section aria-labelledby="related-h" className="section" lang={ui}>
           <div className="container-wide">
             <div className="section-head">
-              <h2 id="related-h">{category ? ui18n.articlesIn(catName(category, ui)) : ui18n.otherPosts}</h2>
+              <h2 id="related-h">
+                {category ? ui18n.articlesIn(catName(category, ui)) : ui18n.otherPosts}
+              </h2>
             </div>
             <PostList posts={related} lang={ui} />
             {category ? (

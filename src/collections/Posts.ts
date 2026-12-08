@@ -1,14 +1,16 @@
 import type { Access, CollectionConfig, Where } from 'payload'
 import { APIError } from 'payload'
+import { richText } from 'payload/shared'
 
 import { activeMember, hasRole, isStaff } from '../access'
+import { hasMarkdown, markdownToContent } from '../lib/markdown'
 
 const publishedPublic: Where = {
   and: [{ _status: { equals: 'published' } }, { visibility: { equals: 'public' } }],
 }
 
 /** スタッフに結び付いた著者プロフィールのID */
-const ownAuthorId = (user: unknown): number | null => {
+export const ownAuthorId = (user: unknown): number | null => {
   const a = (user as { author?: number | { id: number } | null } | null)?.author
   return (typeof a === 'object' && a ? a.id : a) ?? null
 }
@@ -35,8 +37,21 @@ export const Posts: CollectionConfig = {
   labels: { singular: '記事', plural: '記事' },
   admin: {
     useAsTitle: 'title',
-    defaultColumns: ['title', 'category', 'visibility', 'language', '_status', 'updatedAt'],
+    defaultColumns: [
+      'title',
+      'category',
+      'author',
+      'visibility',
+      'language',
+      '_status',
+      'updatedAt',
+    ],
     group: '記事',
+    // 一覧の「グループ化」でカテゴリを選ぶと、カテゴリごとにまとまって並ぶ
+    groupBy: true,
+    listSearchableFields: ['title', 'slug', 'excerpt'],
+    // 編集画面の「プレビュー」ボタン。下書きも、公開ページと同じ見た目で確かめられる（スタッフだけ）
+    preview: (doc) => (doc?.id ? `/preview/posts/${doc.id}` : null),
   },
   versions: {
     drafts: { autosave: false },
@@ -55,6 +70,16 @@ export const Posts: CollectionConfig = {
     delete: canWrite,
   },
   hooks: {
+    beforeValidate: [
+      // Markdown欄に貼った文章を、本文に変換する（本文は置き換わる）
+      async ({ data, req }) => {
+        if (data && hasMarkdown(data.markdown)) {
+          data.content = await markdownToContent(req.payload.config, data.markdown as string)
+          data.markdown = undefined
+        }
+        return data
+      },
+    ],
     beforeChange: [
       async ({ data, req, operation }) => {
         // 自分の著者プロフィールを既定値にする
@@ -65,7 +90,10 @@ export const Posts: CollectionConfig = {
         if (hasRole(req.user, 'owner') && data.author) {
           const given = typeof data.author === 'object' ? data.author.id : data.author
           if (String(given) !== String(ownAuthorId(req.user))) {
-            throw new APIError('サイト管理者は、自分の著者プロフィール（スタッフの「著者プロフィール」）の記事だけを書けます。', 403)
+            throw new APIError(
+              'サイト管理者は、自分の著者プロフィール（スタッフの「著者プロフィール」）の記事だけを書けます。',
+              403,
+            )
           }
         }
         if (data._status === 'published') {
@@ -87,7 +115,28 @@ export const Posts: CollectionConfig = {
           fields: [
             { name: 'excerpt', label: '抜粋', type: 'textarea', maxLength: 200 },
             { name: 'heroImage', label: '見出し画像', type: 'upload', relationTo: 'media' },
-            { name: 'content', label: '本文', type: 'richText', required: true },
+            {
+              name: 'markdown',
+              label: 'Markdownから本文を作る',
+              type: 'textarea',
+              virtual: true,
+              admin: {
+                rows: 6,
+                description:
+                  'Markdownを貼って保存すると、下の「本文」に変換して置き換える（この欄は保存後に空に戻る）。見出し（## ）・箇条書き・番号付きリスト・リンク・太字・斜体・引用・水平線に対応。画像（![](...)）は変換されないので、保存後に本文へ画像を入れ直す。',
+              },
+            },
+            {
+              name: 'content',
+              label: '本文',
+              type: 'richText',
+              required: true,
+              // Markdown欄に入力があれば、本文が空でも保存できる（保存時に変換して入る）
+              validate: (value, options) =>
+                hasMarkdown((options.siblingData as { markdown?: unknown } | undefined)?.markdown)
+                  ? true
+                  : richText(value, options),
+            },
           ],
         },
         {
@@ -176,7 +225,10 @@ export const Posts: CollectionConfig = {
       name: 'publishedAt',
       label: '公開日',
       type: 'date',
-      admin: { position: 'sidebar', date: { pickerAppearance: 'dayOnly', displayFormat: 'yyyy-MM-dd' } },
+      admin: {
+        position: 'sidebar',
+        date: { pickerAppearance: 'dayOnly', displayFormat: 'yyyy-MM-dd' },
+      },
     },
     {
       name: 'imagesReviewed',

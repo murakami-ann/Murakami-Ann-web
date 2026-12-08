@@ -1,6 +1,6 @@
 import { postgresAdapter } from '@payloadcms/db-postgres'
 import { seoPlugin } from '@payloadcms/plugin-seo'
-import { lexicalEditor } from '@payloadcms/richtext-lexical'
+import { lexicalEditor, UploadFeature } from '@payloadcms/richtext-lexical'
 import { s3Storage } from '@payloadcms/storage-s3'
 import path from 'path'
 import { buildConfig } from 'payload'
@@ -17,6 +17,8 @@ import { Comments } from './collections/Comments'
 import { DiamondApplications } from './collections/DiamondApplications'
 import { Media } from './collections/Media'
 import { Members } from './collections/Members'
+import { bodyImageFields } from './lib/bodyImage'
+import { mcp } from './mcp/plugin'
 import { Posts } from './collections/Posts'
 import { Submissions } from './collections/Submissions'
 import { Users } from './collections/Users'
@@ -70,7 +72,13 @@ export default buildConfig({
     Announcements,
   ],
   globals: [SiteSettings, RelatedLinks],
-  editor: lexicalEditor(),
+  // 本文に入れた画像は、表示サイズ・配置・キャプションを選べる（表示は src/components/RichText.tsx）
+  editor: lexicalEditor({
+    features: ({ defaultFeatures }) => [
+      ...defaultFeatures.filter((f) => f.key !== 'upload'),
+      UploadFeature({ collections: { media: { fields: bodyImageFields } } }),
+    ],
+  }),
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },
   db: postgresAdapter({
@@ -102,6 +110,7 @@ export default buildConfig({
     },
   ],
   plugins: [
+    mcp,
     seoPlugin({
       collections: ['posts'],
       uploadsCollection: 'media',

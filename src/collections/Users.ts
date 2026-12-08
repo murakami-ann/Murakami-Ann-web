@@ -49,6 +49,12 @@ export const Users: CollectionConfig = {
         return user
       },
     ],
+    beforeDelete: [
+      // スタッフを消すときは、その人のMCPの鍵も消す（鍵だけ残ると、持ち主のいない鍵になる）
+      async ({ req, id }) => {
+        await req.payload.delete({ collection: 'payload-mcp-api-keys', where: { user: { equals: id } }, overrideAccess: true, req })
+      },
+    ],
   },
   endpoints: discordEndpoints,
   fields: [
@@ -81,7 +87,7 @@ export const Users: CollectionConfig = {
       label: '著者プロフィール（ペンネーム）',
       type: 'relationship',
       relationTo: 'authors',
-      admin: { description: '書き手のみ。公開ページにはここで選んだペンネームだけが出る。' },
+      admin: { description: '書き手と、自分で記事を書くサイト管理者が使う。公開ページにはここで選んだペンネームだけが出る。' },
       access: { update: fieldRoles('owner') },
     },
     {
