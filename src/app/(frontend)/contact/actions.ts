@@ -4,7 +4,7 @@ import { headers } from 'next/headers'
 
 import type { ActionState } from '@/components/ActionForm'
 import { contactMail, parseContact } from '@/lib/contact'
-import { verifyTurnstile } from '@/lib/turnstile'
+import { clientIp, verifyTurnstile } from '@/lib/turnstile'
 import { getPayloadClient } from '@/lib/viewer'
 
 /**
@@ -15,9 +15,8 @@ export async function sendContact(_: ActionState, form: FormData): Promise<Actio
   // ボット用の見えない入力欄。人は空のまま送る
   if (String(form.get('website') ?? '') !== '') return { ok: true, message: '送信しました。' }
 
-  const h = await headers()
-  const ip = h.get('x-nf-client-connection-ip') ?? h.get('x-forwarded-for')?.split(',')[0]
-  if (!(await verifyTurnstile(form.get('cf-turnstile-response'), ip))) {
+  const ip = clientIp(await headers())
+  if (!(await verifyTurnstile(form.get('cf-turnstile-response'), { action: 'contact', ip }))) {
     return { ok: false, message: 'ボット対策の確認に失敗しました。もう一度お試しください。' }
   }
   const parsed = parseContact(form)
