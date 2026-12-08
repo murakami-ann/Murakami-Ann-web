@@ -81,7 +81,7 @@ export const Users: CollectionConfig = {
       label: '著者プロフィール（ペンネーム）',
       type: 'relationship',
       relationTo: 'authors',
-      admin: { description: '書き手のみ。公開ページにはここで選んだペンネームだけが出る。' },
+      admin: { description: '書き手と、自分で記事を書くサイト管理者が使う。公開ページにはここで選んだペンネームだけが出る。' },
       access: { update: fieldRoles('owner') },
     },
     {
