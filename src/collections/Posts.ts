@@ -1,14 +1,33 @@
-import type { CollectionConfig, Where } from 'payload'
+import type { Access, CollectionConfig, Where } from 'payload'
 import { APIError } from 'payload'
 
-import { activeMember, hasRole, isStaff, roles } from '../access'
+import { activeMember, hasRole, isStaff } from '../access'
 
 const publishedPublic: Where = {
   and: [{ _status: { equals: 'published' } }, { visibility: { equals: 'public' } }],
 }
 
+/** スタッフに結び付いた著者プロフィールのID */
+const ownAuthorId = (user: unknown): number | null => {
+  const a = (user as { author?: number | { id: number } | null } | null)?.author
+  return (typeof a === 'object' && a ? a.id : a) ?? null
+}
+
 /**
- * 記事。作成・編集・公開は書き手だけ（にこゆきは記事の編集・監修・内容決定をしない）。
+ * 書き手はすべての記事を編集できる。
+ * サイト管理者（にこゆき）は、自分の著者プロフィールの記事と、著者が未設定の下書きだけを編集できる。
+ * ほかの書き手の記事の編集・監修・内容決定はしない（2026-12-08 方針変更。docs/干渉対策メモ.md）。
+ */
+const canWrite: Access = ({ req }) => {
+  if (hasRole(req.user, 'writer')) return true
+  if (!hasRole(req.user, 'owner')) return false
+  const mine = ownAuthorId(req.user)
+  const noAuthor: Where = { author: { exists: false } }
+  return mine ? { or: [{ author: { equals: mine } }, noAuthor] } : noAuthor
+}
+
+/**
+ * 記事。作成・編集・公開は書き手と、自分の記事についてはサイト管理者。
  * 会員限定記事は、有効な会員（段階1以上）にだけ本文を返す。
  */
 export const Posts: CollectionConfig = {
@@ -31,17 +50,23 @@ export const Posts: CollectionConfig = {
       return publishedPublic
     },
     readVersions: ({ req }) => hasRole(req.user, 'writer', 'owner'),
-    create: roles('writer'),
-    update: roles('writer'),
-    delete: roles('writer'),
+    create: ({ req }) => hasRole(req.user, 'writer', 'owner'),
+    update: canWrite,
+    delete: canWrite,
   },
   hooks: {
     beforeChange: [
       async ({ data, req, operation }) => {
-        // 書き手の著者プロフィールを既定値にする
-        if (operation === 'create' && !data.author && hasRole(req.user, 'writer')) {
-          const a = (req.user as { author?: number | { id: number } | null }).author
-          data.author = typeof a === 'object' && a ? a.id : a
+        // 自分の著者プロフィールを既定値にする
+        if (operation === 'create' && !data.author && hasRole(req.user, 'writer', 'owner')) {
+          data.author = ownAuthorId(req.user)
+        }
+        // サイト管理者は、ほかの書き手の名前で書けない
+        if (hasRole(req.user, 'owner') && data.author) {
+          const given = typeof data.author === 'object' ? data.author.id : data.author
+          if (String(given) !== String(ownAuthorId(req.user))) {
+            throw new APIError('サイト管理者は、自分の著者プロフィール（スタッフの「著者プロフィール」）の記事だけを書けます。', 403)
+          }
         }
         if (data._status === 'published') {
           if (!data.author) throw new APIError('公開するには著者（ペンネーム）が必要です。', 400)
