@@ -49,6 +49,12 @@ export const Users: CollectionConfig = {
         return user
       },
     ],
+    beforeDelete: [
+      // スタッフを消すときは、その人のMCPの鍵も消す（鍵だけ残ると、持ち主のいない鍵になる）
+      async ({ req, id }) => {
+        await req.payload.delete({ collection: 'payload-mcp-api-keys', where: { user: { equals: id } }, overrideAccess: true, req })
+      },
+    ],
   },
   endpoints: discordEndpoints,
   fields: [

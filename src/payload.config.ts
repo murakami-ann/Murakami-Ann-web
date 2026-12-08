@@ -18,6 +18,7 @@ import { DiamondApplications } from './collections/DiamondApplications'
 import { Media } from './collections/Media'
 import { Members } from './collections/Members'
 import { bodyImageFields } from './lib/bodyImage'
+import { mcp } from './mcp/plugin'
 import { Posts } from './collections/Posts'
 import { Submissions } from './collections/Submissions'
 import { Users } from './collections/Users'
@@ -109,6 +110,7 @@ export default buildConfig({
     },
   ],
   plugins: [
+    mcp,
     seoPlugin({
       collections: ['posts'],
       uploadsCollection: 'media',

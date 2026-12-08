@@ -65,6 +65,7 @@ export interface Config {
   auth: {
     users: UserAuthOperations;
     members: MemberAuthOperations;
+    'payload-mcp-api-keys': PayloadMcpApiKeyAuthOperations;
   };
   blocks: {};
   collections: {
@@ -82,6 +83,7 @@ export interface Config {
     articleReads: ArticleRead;
     tierEvents: TierEvent;
     announcements: Announcement;
+    'payload-mcp-api-keys': PayloadMcpApiKey;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -103,6 +105,7 @@ export interface Config {
     articleReads: ArticleReadsSelect<false> | ArticleReadsSelect<true>;
     tierEvents: TierEventsSelect<false> | TierEventsSelect<true>;
     announcements: AnnouncementsSelect<false> | AnnouncementsSelect<true>;
+    'payload-mcp-api-keys': PayloadMcpApiKeysSelect<false> | PayloadMcpApiKeysSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -124,7 +127,7 @@ export interface Config {
   widgets: {
     collections: CollectionsWidget;
   };
-  user: User | Member;
+  user: User | Member | PayloadMcpApiKey;
   jobs: {
     tasks: unknown;
     workflows: unknown;
@@ -149,6 +152,24 @@ export interface UserAuthOperations {
   };
 }
 export interface MemberAuthOperations {
+  forgotPassword: {
+    email: string;
+    password: string;
+  };
+  login: {
+    email: string;
+    password: string;
+  };
+  registerFirstUser: {
+    email: string;
+    password: string;
+  };
+  unlock: {
+    email: string;
+    password: string;
+  };
+}
+export interface PayloadMcpApiKeyAuthOperations {
   forgotPassword: {
     email: string;
     password: string;
@@ -533,6 +554,56 @@ export interface Announcement {
   createdAt: string;
 }
 /**
+ * AI（Museなど）から記事の下書きを書くための鍵。作った人として動き、下書きの作成・更新しかできない。鍵は作ったときに一度だけ表示されるので、AIの接続画面にだけ入れる。使わなくなったら削除する。
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-mcp-api-keys".
+ */
+export interface PayloadMcpApiKey {
+  id: number;
+  /**
+   * The user that the API key is associated with.
+   */
+  user: number | User;
+  /**
+   * A useful label for the API key.
+   */
+  label?: string | null;
+  /**
+   * The purpose of the API key.
+   */
+  description?: string | null;
+  'payload-mcp-tool'?: {
+    /**
+     * 記事のカテゴリの一覧（slug・名前・親カテゴリ）。記事を作るときは、ここの slug を category に渡す。
+     */
+    listCategories?: boolean | null;
+    /**
+     * 記事の一覧（新しく更新した順）。mine=true（既定）なら、この鍵で編集できる記事だけ。下書きも含む。
+     */
+    listPosts?: boolean | null;
+    /**
+     * 記事を1本読む。本文は Markdown で返す（画像は含まれない）。下書きがあれば下書きの内容。
+     */
+    getPost?: boolean | null;
+    /**
+     * 記事の下書きを作る（公開はしない。公開は人が管理画面で行う）。著者は鍵の持ち主のペンネームになる。作ったあと preview のURLで見た目を確かめられる。
+     */
+    createDraft?: boolean | null;
+    /**
+     * 記事を下書きとして更新する（公開はしない）。渡した欄だけ変わる。markdown を渡すと本文が置き換わる。公開中の記事でも、公開中の内容は変わらず、新しい下書きとして保存される。
+     */
+    updateDraft?: boolean | null;
+  };
+  updatedAt: string;
+  createdAt: string;
+  enableAPIKey?: boolean | null;
+  apiKey?: string | null;
+  apiKeyIndex?: string | null;
+  hasAPIKey?: boolean | null;
+  collection: 'payload-mcp-api-keys';
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
@@ -611,6 +682,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'announcements';
         value: number | Announcement;
+      } | null)
+    | ({
+        relationTo: 'payload-mcp-api-keys';
+        value: number | PayloadMcpApiKey;
       } | null);
   globalSlug?: string | null;
   user:
@@ -621,6 +696,10 @@ export interface PayloadLockedDocument {
     | {
         relationTo: 'members';
         value: number | Member;
+      }
+    | {
+        relationTo: 'payload-mcp-api-keys';
+        value: number | PayloadMcpApiKey;
       };
   updatedAt: string;
   createdAt: string;
@@ -639,6 +718,10 @@ export interface PayloadPreference {
     | {
         relationTo: 'members';
         value: number | Member;
+      }
+    | {
+        relationTo: 'payload-mcp-api-keys';
+        value: number | PayloadMcpApiKey;
       };
   key?: string | null;
   value?:
@@ -955,6 +1038,30 @@ export interface AnnouncementsSelect<T extends boolean = true> {
   status?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-mcp-api-keys_select".
+ */
+export interface PayloadMcpApiKeysSelect<T extends boolean = true> {
+  user?: T;
+  label?: T;
+  description?: T;
+  'payload-mcp-tool'?:
+    | T
+    | {
+        listCategories?: T;
+        listPosts?: T;
+        getPost?: T;
+        createDraft?: T;
+        updateDraft?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  enableAPIKey?: T;
+  apiKey?: T;
+  apiKeyIndex?: T;
+  hasAPIKey?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

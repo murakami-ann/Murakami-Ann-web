@@ -10,7 +10,7 @@ const publishedPublic: Where = {
 }
 
 /** スタッフに結び付いた著者プロフィールのID */
-const ownAuthorId = (user: unknown): number | null => {
+export const ownAuthorId = (user: unknown): number | null => {
   const a = (user as { author?: number | { id: number } | null } | null)?.author
   return (typeof a === 'object' && a ? a.id : a) ?? null
 }
