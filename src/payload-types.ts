@@ -178,7 +178,7 @@ export interface User {
   label: string;
   role: 'owner' | 'admin' | 'moderator' | 'writer';
   /**
-   * 書き手のみ。公開ページにはここで選んだペンネームだけが出る。
+   * 書き手と、自分で記事を書くサイト管理者が使う。公開ページにはここで選んだペンネームだけが出る。
    */
   author?: (number | null) | Author;
   /**
@@ -255,6 +255,10 @@ export interface Post {
   title: string;
   excerpt?: string | null;
   heroImage?: (number | null) | Media;
+  /**
+   * Markdownを貼って保存すると、下の「本文」に変換して置き換える（この欄は保存後に空に戻る）。見出し（## ）・箇条書き・番号付きリスト・リンク・太字・斜体・引用・水平線に対応。画像（![](...)）は変換されないので、保存後に本文へ画像を入れ直す。
+   */
+  markdown?: string | null;
   content: {
     root: {
       type: string;
@@ -722,6 +726,7 @@ export interface PostsSelect<T extends boolean = true> {
   title?: T;
   excerpt?: T;
   heroImage?: T;
+  markdown?: T;
   content?: T;
   checkedAt?: T;
   sources?:
