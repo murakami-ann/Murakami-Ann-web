@@ -34,8 +34,8 @@ export default async function HomePage() {
         文字の側（左、スマホでは全体）に地色を重ねて、写真の上でも読めるようにする。
       */}
       <section className="page-band">
-        <Image src="/brand/hero-day.webp" alt="" fill priority sizes="100vw" className="hero-drift object-cover object-[60%_center] dark:hidden" />
-        <Image src="/brand/hero-night.webp" alt="" fill sizes="100vw" className="hero-drift hidden object-cover object-[60%_center] dark:block" />
+        <Image src="/brand/hero-day.webp" alt="" fill priority unoptimized className="hero-drift object-cover object-[60%_center] dark:hidden" />
+        <Image src="/brand/hero-night.webp" alt="" fill unoptimized className="hero-drift hidden object-cover object-[60%_center] dark:block" />
         <div aria-hidden className="hero-veil absolute inset-0" />
         <div className="container-wide relative flex min-h-[26rem] flex-col justify-center py-16 sm:min-h-[34rem]">
           <Image src="/brand/mark-brown.png" alt="" width={320} height={223} priority className="float mb-6 h-20 w-auto self-start sm:h-28 dark:hidden" />
