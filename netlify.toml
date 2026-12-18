@@ -11,3 +11,5 @@
   PAYLOAD_DISABLE_PUSH = "1"
 
 # セキュリティヘッダーは next.config.ts で付ける（二重に付けないよう、ここには書かない）
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
